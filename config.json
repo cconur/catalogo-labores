@@ -1,0 +1,36 @@
+{
+  "cuenta": "laboresdeflores",
+  "nombre": "Labores de flores",
+  "descripcion": "Piezas bordadas y personalizadas con nombre, fecha o frase para bautizos y bodas.",
+  "ocultarHastaRevisar": ["Recordatorios"],
+  "modelo": "Xenova/siglip-base-patch16-224",
+  "confianzaMinima": 0.6,
+  "categorias": [
+    {
+      "nombre": "Virgencitas",
+      "palabras": ["virgencita", "virgencitas"],
+      "vision": ["an oval embroidery hoop with an embroidered Virgin Mary", "a round wooden hoop with a line embroidery of a praying woman"]
+    },
+    {
+      "nombre": "Rosarios",
+      "palabras": ["rosario", "rosarios"],
+      "vision": ["a fabric ribbon embroidered with rosary beads and a cross", "a candle tied with an embroidered ribbon with a cross"]
+    },
+    {
+      "nombre": "Cintas de ramo",
+      "palabras": ["cinta de ramo", "cintas de ramo", "cinta para ramo", "cinta para el ramo", "cintas para el ramo", "cinta del ramo", "cinta de novia", "cintas de novia", "cintaderamo", "cintasderamo", "cintaramo", "cintaspararamo"],
+      "vision": ["a bridal bouquet with hanging embroidered ribbons", "a long fabric ribbon embroidered with initials and flowers"]
+    },
+    {
+      "nombre": "Pañuelos",
+      "palabras": ["pañuelo", "pañuelos", "pañuelito", "pañuelitos"],
+      "vision": ["a white embroidered handkerchief with lace border", "a square white cloth handkerchief with an embroidered sentence"]
+    },
+    {
+      "nombre": "Recordatorios",
+      "palabras": ["recordatorio", "recordatorios", "marcapáginas", "punto de libro", "puntos de libro"],
+      "vision": ["a paper bookmark card with printed text and a bow", "several printed paper bookmarks with ribbons"]
+    }
+  ],
+  "visionOtros": ["a portrait of a person", "a landscape", "a text announcement graphic", "a bouquet of flowers without fabric"]
+}

@@ -1,0 +1,108 @@
+// Reglas de clasificación. Sin red ni modelo: todo lo de aquí se puede probar.
+import { createHash } from 'node:crypto';
+
+export const REVISAR = 'REVISAR';
+const ROSARIOS = 'Rosarios';
+const CINTAS = 'Cintas de ramo';
+const VIRGENCITAS = 'Virgencitas';
+const RECORDATORIOS = 'Recordatorios';
+
+export const normalizar = (t) =>
+  String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+const contiene = (texto, palabras) =>
+  palabras.some((p) => new RegExp(`(?<![a-z0-9])${normalizar(p).replace(/\s+/g, '\\s+')}(?![a-z0-9])`).test(texto));
+
+const RAMO = ['ramo', 'ramos', 'novia', 'novias', 'novios', 'boda', 'bodas'];
+const SACRAMENTO = ['bautizo', 'bautizos', 'bautismo', 'comunion', 'comuniones', 'vela', 'velas'];
+
+/** true = boda, false = bautizo o comunión, null = no se sabe */
+function esBoda(texto) {
+  const boda = contiene(texto, RAMO);
+  const sacramento = contiene(texto, SACRAMENTO);
+  return boda === sacramento ? null : boda;
+}
+
+function buscar(texto, categorias) {
+  return categorias.filter((c) => contiene(texto, c.palabras)).map((c) => c.nombre);
+}
+
+/** Aplica las reglas de Labores de Flores cuando el texto nombra varias piezas. */
+function desempatar(lista, texto) {
+  if (lista.length >= 3) return lista; // foto de conjunto: aparecen todas
+  const tiene = (n) => lista.includes(n);
+  // Un rosario largo de boda (frase, iniciales y fecha) se vende como cinta de ramo.
+  if (tiene(ROSARIOS) && tiene(CINTAS)) return lista.filter((n) => n !== ROSARIOS);
+  if (tiene(ROSARIOS) && esBoda(texto) === true) return lista.map((n) => (n === ROSARIOS ? CINTAS : n));
+  // La virgen también aparece dibujada en los recordatorios: manda el tipo de pieza.
+  if (tiene(RECORDATORIOS) && tiene(VIRGENCITAS)) return lista.filter((n) => n !== VIRGENCITAS);
+  return lista;
+}
+
+/** Devuelve { categorias, motivo } o null si el texto no lo aclara. */
+export function clasificarTexto(caption, categorias) {
+  const todo = normalizar(caption);
+  const cuerpo = todo.replace(/#[\p{L}\p{N}_]+/gu, ' ');
+  const hashtags = (todo.match(/#[\p{L}\p{N}_]+/gu) ?? []).map((h) => h.slice(1).replace(/_/g, ' ')).join(' | ');
+  const enHashtags = buscar(hashtags, categorias);
+
+  const enCuerpo = buscar(cuerpo, categorias);
+  if (enCuerpo.length) {
+    // "Rosario..." + #cintaderamo: el hashtag avisa de que es un rosario largo.
+    if (enCuerpo.includes(ROSARIOS) && enHashtags.includes(CINTAS) && enHashtags.length < 3 && !enCuerpo.includes(CINTAS)) {
+      return { categorias: enCuerpo.map((n) => (n === ROSARIOS ? CINTAS : n)), motivo: 'texto + hashtag' };
+    }
+    return { categorias: desempatar(enCuerpo, cuerpo), motivo: 'texto' };
+  }
+
+  // Tres o más suele ser un bloque de hashtags repetido en todas las publicaciones.
+  if (enHashtags.length && enHashtags.length < 3) {
+    return { categorias: desempatar(enHashtags, todo), motivo: 'hashtags' };
+  }
+  return null;
+}
+
+/** puntos: { nombreCategoria: 0..1 }, con "otros" incluido. */
+export function clasificarVision(puntos, caption, minimo) {
+  const texto = normalizar(caption);
+  const cinta = (puntos[ROSARIOS] ?? 0) + (puntos[CINTAS] ?? 0);
+  const candidatos = Object.entries(puntos).filter(([n]) => n !== ROSARIOS && n !== CINTAS);
+  candidatos.push(['cinta', cinta]);
+  candidatos.sort((a, b) => b[1] - a[1]);
+  const [nombre, valor] = candidatos[0];
+  const pct = `${Math.round(valor * 100)}%`;
+
+  if (nombre === 'otros') return { categorias: [REVISAR], motivo: `imagen: no parece una pieza (${pct})` };
+  if (nombre === 'cinta') {
+    // La foto no basta para separar rosario y cinta de ramo: decide la ocasión.
+    const boda = esBoda(texto);
+    if (valor >= minimo && boda !== null) return { categorias: [boda ? CINTAS : ROSARIOS], motivo: `imagen ${pct} + ocasión` };
+    return { categorias: [REVISAR], motivo: `imagen: ¿Rosarios o Cintas de ramo? (${pct})` };
+  }
+  if (valor < minimo) return { categorias: [REVISAR], motivo: `imagen: ¿${nombre}? (${pct})` };
+  return { categorias: [nombre], motivo: `imagen ${pct}` };
+}
+
+export function extraerPrecio(caption) {
+  const n = [...String(caption ?? '').matchAll(/(?<![\d.,])(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:€|euros?\b)/gi)]
+    .map((m) => Number(m[1].replace(',', '.')));
+  if (!n.length) return '';
+  const texto = Math.min(...n).toLocaleString('es-ES', { minimumFractionDigits: Number.isInteger(Math.min(...n)) ? 0 : 2 });
+  return new Set(n).size > 1 ? `Desde ${texto} €` : `${texto} €`;
+}
+
+/** Cambia cuando cambia el texto o las reglas; así no se repite trabajo. */
+export const huella = (fila, config) =>
+  createHash('sha1').update(JSON.stringify([fila.texto, config.categorias, config.visionOtros, config.modelo, config.confianzaMinima])).digest('hex').slice(0, 12);
+
+/** Decide qué se enseña. Tu columna siempre gana a la automática. */
+export function resolver(fila, config) {
+  const nombres = new Map(config.categorias.map((c) => [normalizar(c.nombre), c.nombre]));
+  const leer = (t) => [...new Set(String(t ?? '').split(/[,;\n]/).map((x) => nombres.get(normalizar(x.trim()))).filter(Boolean))];
+  const manual = leer(fila.categorias);
+  const categorias = manual.length ? manual : leer(fila.categoria_auto);
+  const visible = normalizar(fila.visible).trim();
+  let publicar = categorias.length > 0 && fila.estado !== 'borrada' && visible !== 'no';
+  if (visible !== 'si' && categorias.some((c) => config.ocultarHastaRevisar.includes(c))) publicar = false;
+  return { categorias, publicar, precio: String(fila.precio ?? '').trim() || fila.precio_auto || '' };
+}

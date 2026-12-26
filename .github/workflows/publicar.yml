@@ -1,0 +1,38 @@
+name: Publicar catálogo
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: github-pages
+      url: ${{ steps.web.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - uses: actions/cache@v4
+        with:
+          path: cache
+          key: catalogo-${{ github.run_id }}
+          restore-keys: catalogo-
+      - run: npm run publicar
+        env:
+          HOJA_URL: ${{ secrets.HOJA_URL }}
+          HOJA_CLAVE: ${{ secrets.HOJA_CLAVE }}
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+      - id: web
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,96 @@
+@font-face { font-family: "Bellota Text"; font-weight: 400; font-display: swap; src: url(fuentes/bellota-text-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Bellota Text"; font-weight: 700; font-display: swap; src: url(fuentes/bellota-text-latin-700-normal.woff2) format("woff2"); }
+
+:root {
+  color-scheme: light;
+  --lino: #cfd8e6;      /* el lino azul de los bastidores */
+  --cinta: #fbfcfd;
+  --hilo: #27304f;
+  --granate: #86213a;   /* el corazón bordado */
+  --musgo: #66713a;
+  --margen: clamp(1.1rem, 4vw, 4rem);
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 6rem; }
+body { margin: 0; background: var(--lino); color: var(--hilo); font: 400 1.125rem/1.55 "Bellota Text", "Trebuchet MS", sans-serif; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--granate); }
+:focus-visible { outline: 3px solid var(--granate); outline-offset: 3px; }
+
+.cabecera { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.5rem 4rem; align-items: center; padding: clamp(1.4rem, 3vw, 2.5rem) var(--margen); }
+h1 { margin: 0; line-height: 0; }
+h1 img { display: block; width: min(78vw, 25rem); height: auto; }
+.presentacion p { margin: 0 0 .5rem; max-width: 34ch; }
+.presentacion a { font-weight: 700; }
+
+/* La cinta: tela blanca deshilachada, con un nudo bordado por categoría */
+.cinta { position: sticky; top: 0; z-index: 2; background: var(--cinta); margin: 7px 0; }
+.cinta::before, .cinta::after { content: ""; position: absolute; left: 0; right: 0; height: 7px; pointer-events: none;
+  background:
+    repeating-linear-gradient(97deg, var(--cinta) 0 1.2px, transparent 1.2px 5px),
+    repeating-linear-gradient(84deg, var(--cinta) 0 1px, transparent 1px 7px); }
+.cinta::before { bottom: 100%; }
+.cinta::after { top: 100%; }
+.cinta ul { list-style: none; display: flex; margin: 0; padding: 0 var(--margen); overflow-x: auto; scrollbar-width: none; }
+.cinta ul::-webkit-scrollbar { display: none; }
+.cinta li { flex: none; display: flex; align-items: center; }
+/* puntadas entre nudos */
+.cinta li + li::before { content: ""; width: clamp(1.6rem, 4vw, 4.2rem); height: 5px; margin: 0 .8rem;
+  background: radial-gradient(circle, var(--musgo) 2.1px, transparent 2.6px) 0 50% / 11px 5px repeat-x; }
+.cinta button { display: flex; align-items: center; gap: .55rem; min-height: 3.6rem; padding: 0 .2rem; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
+.cinta button::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: var(--musgo); }
+.cinta button:hover { color: var(--granate); }
+.cinta button:focus-visible { outline-offset: -4px; }
+.cinta button[aria-pressed="true"] { font-weight: 700; color: var(--granate); }
+.cinta button[aria-pressed="true"]::before { width: 17px; height: 15px; border-radius: 0; background: var(--granate);
+  clip-path: path("M8.5 15C3 10.5 0 7.6 0 4.4 0 1.8 1.9 0 4.3 0 6 0 7.6 1 8.5 2.6 9.4 1 11 0 12.7 0 15.1 0 17 1.8 17 4.4 17 7.6 14 10.5 8.5 15Z"); }
+
+main { padding: 2rem var(--margen) 4rem; }
+.barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .8rem 2rem; margin-bottom: 1.4rem; }
+.barra p { margin: 0; }
+.buscador { display: flex; align-items: center; gap: .7rem; }
+.buscador input { width: min(16rem, 58vw); min-height: 2.75rem; padding: .3rem .2rem; border: 0; border-bottom: 2px dotted var(--hilo); border-radius: 0; background: none; color: inherit; font: inherit; }
+
+.piezas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 2.2rem 1.4rem; }
+.pieza { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pieza img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #b9c5d7; }
+.pieza strong { display: block; margin-top: .7rem; line-height: 1.3; }
+.pieza:hover strong { color: var(--granate); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.precio { font-weight: 700; color: var(--granate); }
+.vacio { max-width: 40ch; }
+footer { padding: 0 var(--margen) 3rem; }
+
+dialog { width: min(66rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; border: 0; background: var(--cinta); color: var(--hilo); overflow: auto; }
+dialog::backdrop { background: rgb(39 48 79 / .72); }
+.cerrar { position: absolute; z-index: 1; top: .8rem; right: .8rem; min-height: 2.75rem; padding: 0 1rem; border: 0; background: var(--cinta); color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.cerrar:hover { color: var(--granate); }
+.ficha { display: grid; grid-template-columns: 1.1fr 1fr; }
+.ficha-fotos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; background: #b9c5d7; }
+.ficha-fotos button { flex: 0 0 100%; padding: 0; border: 0; background: none; cursor: zoom-in; scroll-snap-align: start; }
+.ficha-fotos button:focus-visible { outline-offset: -6px; }
+.ficha-fotos img { display: block; width: 100%; max-height: calc(100dvh - 2rem); aspect-ratio: 4 / 5; object-fit: cover; }
+.ficha-texto { padding: 4.4rem 2.2rem 2.2rem; }
+.ficha h2 { margin: 0 0 .6rem; font: 700 1.8rem/1.2 "Bellota Text", "Trebuchet MS", sans-serif; overflow-wrap: anywhere; }
+.ficha p { margin: 0 0 1rem; }
+.etiquetas { color: #535d26; font-weight: 700; }
+.descripcion { white-space: pre-line; overflow-wrap: anywhere; }
+.acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; padding-top: .5rem; }
+.boton { padding: .75rem 1.3rem; background: var(--granate); color: #fff; text-decoration: none; font-weight: 700; }
+.boton:hover { background: var(--hilo); color: #fff; }
+#ampliada { width: 100vw; height: 100dvh; max-width: none; max-height: none; background: var(--hilo); overflow: hidden; }
+.lupa { display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; background: none; overflow: auto; cursor: zoom-in; }
+.lupa:focus-visible { outline: none; }
+.lupa img { display: block; max-width: 100vw; max-height: 100dvh; }
+.lupa.cerca { place-items: safe center; cursor: zoom-out; }
+.lupa.cerca img { max-width: none; max-height: none; }
+[hidden] { display: none !important; }
+
+@media (max-width: 44rem) {
+  .cabecera { grid-template-columns: 1fr; gap: 1rem; }
+  h1 img { margin-inline: auto; }
+  .piezas { grid-template-columns: 1fr 1fr; gap: 1.6rem .8rem; }
+  .pieza strong { font-size: 1rem; }
+  .ficha { grid-template-columns: 1fr; }
+  .ficha-fotos img { max-height: 68dvh; }
+  .ficha-texto { padding: 1.4rem 1.2rem 1.8rem; }
+}
