@@ -42,7 +42,7 @@ for (const f of pendientes) {
 }
 await enviar();
 
-const visibles = filas.map((f) => ({ f, r: resolver(f, config) })).filter((x) => x.r.publicar)
+const visibles = filas.map((f) => ({ f, r: resolver(f, config, inicial) })).filter((x) => x.r.publicar)
   .sort((a, b) => String(b.f.fecha).localeCompare(String(a.f.fecha)));
 
 const piezas = (await enParalelo(visibles, 4, async ({ f, r }) => {
@@ -57,5 +57,5 @@ const piezas = (await enParalelo(visibles, 4, async ({ f, r }) => {
 
 if (visibles.length && !piezas.length) throw new Error('No se pudo descargar ninguna foto: se conserva la web anterior.');
 await construir(piezas, config);
-const revisar = filas.filter((f) => f.estado !== 'borrada' && f.categoria_auto === REVISAR && !resolver(f, config).categorias.length).length;
+const revisar = filas.filter((f) => f.estado !== 'borrada' && f.categoria_auto === REVISAR && !resolver(f, config, inicial).categorias.length).length;
 console.log(`${piezas.length} piezas publicadas, ${revisar} por revisar en la hoja`);
