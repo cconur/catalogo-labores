@@ -106,6 +106,19 @@ export function extraerPrecio(caption) {
 export const huella = (fila, config, inicial = {}) =>
   createHash('sha1').update(JSON.stringify([fila.texto, inicial[fila.id] ?? '', config.excluir, config.categorias, config.visionOtros, config.modelo, config.confianzaMinima])).digest('hex').slice(0, 12);
 
+/** Etiquetas dentro de cada categoría: las tuyas, las revisadas en foto o las que nombre el texto. */
+export function etiquetar(fila, categorias, config, iniciales = {}) {
+  const posibles = config.categorias.filter((c) => categorias.includes(c.nombre)).flatMap((c) => Object.entries(c.etiquetas ?? {}));
+  const elegir = (lista) => posibles.map(([n]) => n).filter((n) => lista.has(normalizar(n)));
+  const partir = (t) => new Set(String(t ?? '').split(/[,;\n]/).map((x) => normalizar(x.trim())));
+  const tuyas = elegir(partir(fila.categorias));
+  if (tuyas.length) return tuyas;
+  const revisadas = elegir(partir(iniciales[fila.id]));
+  if (revisadas.length) return revisadas;
+  const cuerpo = normalizar(fila.texto).replace(/#[\p{L}\p{N}_]+/gu, ' ');
+  return posibles.filter(([, palabras]) => contiene(cuerpo, palabras)).map(([n]) => n);
+}
+
 /** Decide qué se enseña. Tu columna siempre gana a la automática. */
 export function resolver(fila, config) {
   const nombres = new Map(config.categorias.map((c) => [normalizar(c.nombre), c.nombre]));
