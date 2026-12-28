@@ -66,7 +66,7 @@ test('Instagram -> hoja -> clasificación -> web', async () => {
 
   // El modelo no está disponible en la prueba: la publicación sin texto debe quedar en REVISAR.
   const dir = mkdtempSync(join(tmpdir(), 'cat-'));
-  for (const f of ['src', 'web', 'config.json', 'package.json']) cpSync(f, join(dir, f), { recursive: true });
+  for (const f of ['src', 'web', 'config.json', 'clasificacion-inicial.json', 'package.json']) cpSync(f, join(dir, f), { recursive: true });
   symlinkSync(resolve('node_modules'), join(dir, 'node_modules'));
   const cfg = JSON.parse(readFileSync('config.json', 'utf8'));
   const { writeFileSync } = await import('node:fs');
