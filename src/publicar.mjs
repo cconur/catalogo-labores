@@ -1,6 +1,6 @@
 // Lee la hoja, clasifica lo nuevo, guarda el resultado y genera la web en dist/.
 import { readFile } from 'node:fs/promises';
-import { REVISAR, clasificarPrevio, clasificarTexto, clasificarVision, extraerPrecio, huella, resolver } from './clasificar.mjs';
+import { REVISAR, clasificarPrevio, clasificarTexto, clasificarVision, etiquetar, extraerPrecio, huella, resolver } from './clasificar.mjs';
 import { abrirHoja } from './hoja.mjs';
 import { enParalelo, preparar } from './imagenes.mjs';
 import { construir, limpiarTexto } from './construir.mjs';
@@ -10,6 +10,7 @@ if (!HOJA_URL || !HOJA_CLAVE) throw new Error('Faltan los secretos HOJA_URL y HO
 
 const config = JSON.parse(await readFile('config.json', 'utf8'));
 const inicial = JSON.parse(await readFile('clasificacion-inicial.json', 'utf8'));
+const etiquetas = JSON.parse(await readFile('etiquetas-iniciales.json', 'utf8'));
 const hoja = abrirHoja({ url: HOJA_URL, clave: HOJA_CLAVE });
 const filas = await hoja.leer();
 if (!filas.length) throw new Error('La hoja está vacía: no se publica para no borrar la web.');
@@ -51,7 +52,7 @@ const piezas = (await enParalelo(visibles, 4, async ({ f, r }) => {
   }
   if (!imagenes.length) return null;
   const { texto, titulo } = limpiarTexto(f.texto);
-  return { id: f.id, titulo: titulo || r.categorias[0], texto, categorias: r.categorias, precio: r.precio, enlace: f.enlace, fecha: f.fecha, imagenes };
+  return { id: f.id, titulo: titulo || r.categorias[0], texto, categorias: r.categorias, etiquetas: etiquetar(f, r.categorias, config, etiquetas), precio: r.precio, enlace: f.enlace, fecha: f.fecha, imagenes };
 })).filter(Boolean);
 
 if (visibles.length && !piezas.length) throw new Error('No se pudo descargar ninguna foto: se conserva la web anterior.');
