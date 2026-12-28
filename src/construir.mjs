@@ -33,6 +33,7 @@ export async function construir(piezas, config, destino = 'dist') {
   await writeFile(`${destino}/catalogo.json`, JSON.stringify({
     cuenta: config.cuenta,
     categorias: config.categorias.map((c) => c.nombre),
+    etiquetas: Object.fromEntries(config.categorias.map((c) => [c.nombre, Object.keys(c.etiquetas ?? {})])),
     piezas: piezas.map((p) => ({ ...p, imagenes: p.imagenes.map((i) => i.id) })),
   }));
 }
