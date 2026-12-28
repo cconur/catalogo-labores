@@ -2,35 +2,170 @@
   "cuenta": "laboresdeflores",
   "nombre": "Labores de flores",
   "descripcion": "Piezas bordadas y personalizadas con nombre, fecha o frase para bautizos y bodas.",
-  "ocultarHastaRevisar": ["Recordatorios"],
+  "ocultarHastaRevisar": [
+    "Recordatorios"
+  ],
   "modelo": "Xenova/siglip-base-patch16-224",
   "confianzaMinima": 0.6,
   "categorias": [
     {
       "nombre": "Virgencitas",
-      "palabras": ["virgencita", "virgencitas"],
-      "vision": ["an oval embroidery hoop with an embroidered Virgin Mary", "a round wooden hoop with a line embroidery of a praying woman"]
+      "palabras": [
+        "virgencita",
+        "virgencitas",
+        "virgen niña",
+        "virgen con niño",
+        "virgen bordada",
+        "virgen de la esperanza",
+        "niño jesús"
+      ],
+      "vision": [
+        "an oval embroidery hoop with an embroidered Virgin Mary",
+        "a round wooden hoop with a line embroidery of a praying woman",
+        "an oval embroidery hoop with the Virgin Mary holding a baby"
+      ],
+      "hashtags": false
     },
     {
       "nombre": "Rosarios",
-      "palabras": ["rosario", "rosarios"],
-      "vision": ["a fabric ribbon embroidered with rosary beads and a cross", "a candle tied with an embroidered ribbon with a cross"]
+      "palabras": [
+        "rosario",
+        "rosarios"
+      ],
+      "vision": [
+        "a fabric ribbon embroidered with rosary beads and a cross",
+        "a candle tied with an embroidered ribbon with a cross"
+      ]
+    },
+    {
+      "nombre": "Iniciales y nombres",
+      "palabras": [
+        "inicial",
+        "iniciales",
+        "inicial bordada",
+        "iniciales bordadas",
+        "inicialesbordadas",
+        "inicialespersonalizadas",
+        "nombre bordado"
+      ],
+      "vision": [
+        "an embroidery hoop with a large monogram initial letter",
+        "an embroidery hoop with an embroidered name and flowers"
+      ]
     },
     {
       "nombre": "Cintas de ramo",
-      "palabras": ["cinta de ramo", "cintas de ramo", "cinta para ramo", "cinta para el ramo", "cintas para el ramo", "cinta del ramo", "cinta de novia", "cintas de novia", "cintaderamo", "cintasderamo", "cintaramo", "cintaspararamo"],
-      "vision": ["a bridal bouquet with hanging embroidered ribbons", "a long fabric ribbon embroidered with initials and flowers"]
+      "palabras": [
+        "cinta de ramo",
+        "cintas de ramo",
+        "cinta para ramo",
+        "cinta para el ramo",
+        "cintas para el ramo",
+        "cinta del ramo",
+        "cinta de novia",
+        "cintas de novia",
+        "cintaderamo",
+        "cintasderamo",
+        "cintaramo",
+        "cintaspararamo"
+      ],
+      "vision": [
+        "a bridal bouquet with hanging embroidered ribbons",
+        "a long fabric ribbon embroidered with initials and flowers"
+      ]
+    },
+    {
+      "nombre": "Flores bordadas",
+      "palabras": [
+        "bastidor de margaritas",
+        "bastidor con flores",
+        "corona de flores",
+        "flores silvestres bordadas"
+      ],
+      "vision": [
+        "an embroidery hoop with embroidered wildflowers"
+      ]
+    },
+    {
+      "nombre": "Casa y mesa",
+      "palabras": [
+        "servilleta",
+        "servilletas",
+        "cojín",
+        "cojines",
+        "mantel",
+        "servilletasbordadas"
+      ],
+      "vision": [
+        "embroidered cloth napkins",
+        "an embroidered decorative cushion"
+      ]
+    },
+    {
+      "nombre": "Cruces",
+      "palabras": [
+        "cruz bordada",
+        "cruces bordadas"
+      ],
+      "vision": [
+        "an embroidery hoop with an embroidered cross and a name"
+      ]
     },
     {
       "nombre": "Pañuelos",
-      "palabras": ["pañuelo", "pañuelos", "pañuelito", "pañuelitos"],
-      "vision": ["a white embroidered handkerchief with lace border", "a square white cloth handkerchief with an embroidered sentence"]
+      "palabras": [
+        "pañuelo",
+        "pañuelos",
+        "pañuelito",
+        "pañuelitos"
+      ],
+      "vision": [
+        "a white embroidered handkerchief with lace border",
+        "a square white cloth handkerchief with an embroidered sentence"
+      ]
     },
     {
       "nombre": "Recordatorios",
-      "palabras": ["recordatorio", "recordatorios", "marcapáginas", "punto de libro", "puntos de libro"],
-      "vision": ["a paper bookmark card with printed text and a bow", "several printed paper bookmarks with ribbons"]
+      "palabras": [
+        "recordatorio",
+        "recordatorios",
+        "marcapáginas",
+        "punto de libro",
+        "puntos de libro"
+      ],
+      "vision": [
+        "a paper bookmark card with printed text and a bow",
+        "several printed paper bookmarks with ribbons"
+      ]
+    },
+    {
+      "nombre": "Encargos especiales",
+      "palabras": [
+        "porta anillos",
+        "portaanillos",
+        "porta alianzas",
+        "logo bordado",
+        "casita bordada"
+      ],
+      "vision": [
+        "an embroidery hoop with an embroidered house",
+        "embroidered shoes or cap",
+        "an embroidery hoop with wedding rings"
+      ]
     }
   ],
-  "visionOtros": ["a portrait of a person", "a landscape", "a text announcement graphic", "a bouquet of flowers without fabric"]
+  "visionOtros": [
+    "a portrait of a person",
+    "a landscape",
+    "a text announcement graphic",
+    "a bouquet of flowers without fabric",
+    "embroidery threads and scissors on a table",
+    "a house or cottage",
+    "a room interior",
+    "gift boxes and packaging",
+    "food on a table"
+  ],
+  "excluir": [
+    "pinterest"
+  ]
 }
