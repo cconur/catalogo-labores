@@ -86,6 +86,12 @@ test('tu columna manda y los recordatorios esperan tu permiso', () => {
   assert.equal(resolver({ ...f, categoria_auto: 'Recordatorios' }, config).publicar, false);
   assert.equal(resolver({ ...f, categoria_auto: 'Recordatorios', visible: 'sí' }, config).publicar, true);
 });
+test('los recordatorios ya revisados se publican, los nuevos esperan', () => {
+  const f = { id: '1', categorias: '', categoria_auto: 'Recordatorios', visible: '', estado: 'activa' };
+  assert.equal(resolver(f, config, { 1: 'Recordatorios' }).publicar, true);
+  assert.equal(resolver(f, config, { 2: 'Recordatorios' }).publicar, false);
+  assert.equal(resolver({ ...f, visible: 'no' }, config, { 1: 'Recordatorios' }).publicar, false);
+});
 test('huella y texto limpio', () => {
   assert.notEqual(huella({ texto: 'a' }, config), huella({ texto: 'b' }, config));
   assert.deepEqual(limpiarTexto('Pañuelo de María\nBordado\n\n#a #ñandú'), { texto: 'Pañuelo de María\nBordado', titulo: 'Pañuelo de María' });
