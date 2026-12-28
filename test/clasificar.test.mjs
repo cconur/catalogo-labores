@@ -5,6 +5,7 @@ import { FUERA, REVISAR, clasificarPrevio, clasificarTexto, clasificarVision, et
 import { limpiarTexto } from '../src/construir.mjs';
 
 const config = JSON.parse(readFileSync('config.json', 'utf8'));
+const oculto = { ...config, ocultarHastaRevisar: ['Recordatorios'] }; // la opción sigue disponible
 const texto = (t) => clasificarTexto(t, config.categorias)?.categorias ?? null;
 
 test('cada pieza por su nombre, con o sin tildes', () => {
@@ -76,21 +77,24 @@ test('precio', () => {
   assert.equal(extraerPrecio('Pequeño 20 €, grande 30 euros'), 'Desde 20 €');
   assert.equal(extraerPrecio('Boda 22.05.2027'), '');
 });
-test('tu columna manda y los recordatorios esperan tu permiso', () => {
+test('tu columna manda y se puede exigir tu permiso en una categoría', () => {
   const f = { categorias: '', categoria_auto: 'Rosarios', visible: '', precio: '', precio_auto: '20 €', estado: 'activa' };
   assert.deepEqual(resolver(f, config), { categorias: ['Rosarios'], publicar: true, precio: '20 €' });
   assert.deepEqual(resolver({ ...f, categorias: 'cintas de ramo, panuelos' }, config).categorias, ['Cintas de ramo', 'Pañuelos']);
   assert.equal(resolver({ ...f, visible: 'no' }, config).publicar, false);
   assert.equal(resolver({ ...f, estado: 'borrada' }, config).publicar, false);
   assert.equal(resolver({ ...f, categoria_auto: REVISAR }, config).publicar, false);
-  assert.equal(resolver({ ...f, categoria_auto: 'Recordatorios' }, config).publicar, false);
-  assert.equal(resolver({ ...f, categoria_auto: 'Recordatorios', visible: 'sí' }, config).publicar, true);
+  assert.equal(resolver({ ...f, categoria_auto: 'Recordatorios' }, oculto).publicar, false);
+  assert.equal(resolver({ ...f, categoria_auto: 'Recordatorios', visible: 'sí' }, oculto).publicar, true);
 });
-test('los recordatorios ya revisados se publican, los nuevos esperan', () => {
+test('con el permiso activado, lo ya revisado se publica y lo nuevo espera', () => {
   const f = { id: '1', categorias: '', categoria_auto: 'Recordatorios', visible: '', estado: 'activa' };
-  assert.equal(resolver(f, config, { 1: 'Recordatorios' }).publicar, true);
-  assert.equal(resolver(f, config, { 2: 'Recordatorios' }).publicar, false);
-  assert.equal(resolver({ ...f, visible: 'no' }, config, { 1: 'Recordatorios' }).publicar, false);
+  assert.equal(resolver(f, oculto, { 1: 'Recordatorios' }).publicar, true);
+  assert.equal(resolver(f, oculto, { 2: 'Recordatorios' }).publicar, false);
+  assert.equal(resolver({ ...f, visible: 'no' }, oculto, { 1: 'Recordatorios' }).publicar, false);
+});
+test('los recordatorios nuevos se publican sin esperar', () => {
+  assert.equal(resolver({ id: '9', categorias: '', categoria_auto: 'Recordatorios', visible: '', estado: 'activa' }, config).publicar, true);
 });
 test('huella y texto limpio', () => {
   assert.notEqual(huella({ texto: 'a' }, config), huella({ texto: 'b' }, config));
