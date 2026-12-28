@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { REVISAR, clasificarTexto, clasificarVision, extraerPrecio, huella, resolver } from '../src/clasificar.mjs';
+import { FUERA, REVISAR, clasificarPrevio, clasificarTexto, clasificarVision, extraerPrecio, huella, resolver } from '../src/clasificar.mjs';
 import { limpiarTexto } from '../src/construir.mjs';
 
 const config = JSON.parse(readFileSync('config.json', 'utf8'));
@@ -23,6 +23,10 @@ test('rosario largo de boda = solo cinta de ramo', () => {
 test('rosario de bautizo sigue siendo rosario aunque los hashtags hablen de bodas', () => {
   assert.deepEqual(texto('Rosario de bautizo para Araceli #boda #novia'), ['Rosarios']);
 });
+test('rosarios para testigos y hashtag #virgencita', () => {
+  assert.deepEqual(texto('Rosarios personalizados para los testigos de la boda'), ['Rosarios']);
+  assert.equal(texto('Feliz sábado #virgencita'), null);
+});
 test('recordatorio con virgencita = recordatorio', () => {
   assert.deepEqual(texto('Recordatorios de bautizo con virgencita'), ['Recordatorios']);
 });
@@ -31,7 +35,7 @@ test('foto de conjunto y combinaciones reales', () => {
   assert.deepEqual(texto('Conjunto de pañuelo y rosario de bautizo'), ['Rosarios', 'Pañuelos']);
 });
 test('hashtags solo si no son un bloque repetido', () => {
-  assert.deepEqual(texto('Para Paloma 💜 #virgencita'), ['Virgencitas']);
+  assert.deepEqual(texto('Para Paloma 💜 #rosario'), ['Rosarios']);
   assert.equal(texto('Feliz domingo #rosario #pañuelo #virgencita #recordatorio'), null);
   assert.equal(texto('Buenos días'), null);
 });
@@ -43,6 +47,19 @@ test('visión: la cinta dudosa va a revisar y la ocasión la resuelve', () => {
   assert.deepEqual(clasificarVision({ Pañuelos: 0.8, otros: 0.2 }, '', 0.6).categorias, ['Pañuelos']);
   assert.deepEqual(clasificarVision({ Pañuelos: 0.5, Recordatorios: 0.3, otros: 0.2 }, '', 0.6).categorias, [REVISAR]);
   assert.deepEqual(clasificarVision({ otros: 0.9, Pañuelos: 0.1 }, '', 0.6).categorias, [REVISAR]);
+});
+test('fotos ajenas fuera y clasificación revisada primero', () => {
+  assert.deepEqual(clasificarPrevio({ id: '1', texto: 'Foto inspiración Pinterest' }, config).categorias, [FUERA]);
+  assert.deepEqual(clasificarPrevio({ id: '1', texto: 'Foto de Pinterest' }, config, { 1: 'Rosarios, Pañuelos' }).categorias, ['Rosarios', 'Pañuelos']);
+  assert.equal(clasificarPrevio({ id: '1', texto: 'Rosario' }, config), null);
+  const f = { categorias: '', categoria_auto: FUERA, visible: '', estado: 'activa' };
+  assert.equal(resolver(f, config).publicar, false);
+  assert.equal(resolver({ ...f, categorias: 'Rosarios' }, config).publicar, true);
+});
+test('la clasificación revisada solo usa categorías que existen', () => {
+  const nombres = new Set([FUERA, ...config.categorias.map((c) => c.nombre)]);
+  const inicial = JSON.parse(readFileSync('clasificacion-inicial.json', 'utf8'));
+  for (const v of Object.values(inicial)) for (const c of v.split(', ')) assert.ok(nombres.has(c), c);
 });
 test('precio', () => {
   assert.equal(extraerPrecio('Precio: 25 €'), '25 €');
