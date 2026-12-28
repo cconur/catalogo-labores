@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 
 const escapar = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -15,8 +15,13 @@ export async function construir(piezas, config, destino = 'dist') {
   await rm(destino, { recursive: true, force: true });
   await mkdir(`${destino}/img`, { recursive: true });
   await mkdir(`${destino}/fuentes`, { recursive: true });
-  for (const f of ['estilo.css', 'catalogo.js', 'logo.webp', 'icono.png']) await cp(`web/${f}`, `${destino}/${f}`);
-  for (const [paquete, peso] of [['bellota-text', 400], ['bellota-text', 700]]) {
+  for (const f of ['estilo.css', 'catalogo.js', 'logo.webp', 'icono.png', 'recordatorios.css', 'recordatorios.js']) await cp(`web/${f}`, `${destino}/${f}`);
+  // Imágenes del configurador, guardadas como texto en el repositorio.
+  await mkdir(`${destino}/recordatorios`, { recursive: true });
+  for (const f of await readdir('web/recordatorios')) {
+    if (f.endsWith('.b64')) await writeFile(`${destino}/recordatorios/${f.slice(0, -4)}`, Buffer.from(await readFile(`web/recordatorios/${f}`, 'utf8'), 'base64'));
+  }
+  for (const [paquete, peso] of [['bellota-text', 400], ['bellota-text', 700], ['mynerve', 400], ['sacramento', 400], ['over-the-rainbow', 400]]) {
     const n = `${paquete}-latin-${peso}-normal.woff2`;
     await cp(`node_modules/@fontsource/${paquete}/files/${n}`, `${destino}/fuentes/${n}`);
   }
@@ -24,11 +29,14 @@ export async function construir(piezas, config, destino = 'dist') {
     await cp(i.grande, `${destino}/img/${i.id}-1200.webp`);
     await cp(i.pequena, `${destino}/img/${i.id}-480.webp`);
   }
-  const html = (await readFile('web/index.html', 'utf8'))
-    .replaceAll('{{nombre}}', () => escapar(config.nombre))
-    .replaceAll('{{descripcion}}', () => escapar(config.descripcion))
-    .replaceAll('{{cuenta}}', () => escapar(config.cuenta));
-  await writeFile(`${destino}/index.html`, html);
+  for (const pagina of ['index.html', 'recordatorios.html']) {
+    const html = (await readFile(`web/${pagina}`, 'utf8'))
+      .replaceAll('{{nombre}}', () => escapar(config.nombre))
+      .replaceAll('{{descripcion}}', () => escapar(config.descripcion))
+      .replaceAll('{{cuenta}}', () => escapar(config.cuenta));
+    await writeFile(`${destino}/${pagina}`, html);
+  }
+  await writeFile(`${destino}/recordatorios.json`, JSON.stringify(config.recordatorios));
   await writeFile(`${destino}/.nojekyll`, '');
   await writeFile(`${destino}/catalogo.json`, JSON.stringify({
     cuenta: config.cuenta,
