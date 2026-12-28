@@ -194,6 +194,20 @@
       }
     },
     {
+      "nombre": "Cambiadores",
+      "palabras": [
+        "cambiador",
+        "cambiadores",
+        "falda cambiador",
+        "faldacambiador",
+        "faldapareo"
+      ],
+      "vision": [
+        "a long gingham skirt with an embroidered white pocket",
+        "a girl on the beach wearing a long skirt with a pocket"
+      ]
+    },
+    {
       "nombre": "Cruces",
       "palabras": [
         "cruz bordada",
@@ -261,7 +275,8 @@
       "vision": [
         "an embroidery hoop with an embroidered house",
         "embroidered shoes or cap",
-        "an embroidery hoop with wedding rings"
+        "an embroidery hoop with wedding rings",
+        "an embroidery hoop with a printed vintage illustration of a girl in a bonnet"
       ],
       "etiquetas": {
         "Porta anillos": [
@@ -295,6 +310,13 @@
           "perros",
           "mascota",
           "oso"
+        ],
+        "Ilustraciones": [
+          "holly hobbie",
+          "sarah kay",
+          "sarah kai",
+          "ilustración",
+          "láminas ilustradas"
         ]
       }
     }
