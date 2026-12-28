@@ -120,13 +120,14 @@ export function etiquetar(fila, categorias, config, iniciales = {}) {
 }
 
 /** Decide qué se enseña. Tu columna siempre gana a la automática. */
-export function resolver(fila, config) {
+export function resolver(fila, config, inicial = {}) {
   const nombres = new Map(config.categorias.map((c) => [normalizar(c.nombre), c.nombre]));
   const leer = (t) => [...new Set(String(t ?? '').split(/[,;\n]/).map((x) => nombres.get(normalizar(x.trim()))).filter(Boolean))];
   const manual = leer(fila.categorias);
   const categorias = manual.length ? manual : leer(fila.categoria_auto);
   const visible = normalizar(fila.visible).trim();
   let publicar = categorias.length > 0 && fila.estado !== 'borrada' && visible !== 'no';
-  if (visible !== 'si' && categorias.some((c) => config.ocultarHastaRevisar.includes(c))) publicar = false;
+  // Los ya revisados se publican; los nuevos esperan a que pongas "sí".
+  if (visible !== 'si' && !inicial[fila.id] && categorias.some((c) => config.ocultarHastaRevisar.includes(c))) publicar = false;
   return { categorias, publicar, precio: String(fila.precio ?? '').trim() || fila.precio_auto || '' };
 }
