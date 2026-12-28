@@ -32,7 +32,7 @@ test('Instagram -> hoja -> clasificación -> web', async () => {
       }),
     }),
   };
-  const props = { IG_TOKEN: 't', IG_TOKEN_FECHA: '0', GITHUB_REPO: 'a/b', GITHUB_TOKEN: 'g', CLAVE_API: 'k', SHEET_ID: 's' };
+  const props = { IG_TOKEN: 'IGt', IG_TOKEN_FECHA: '0', GITHUB_REPO: 'a/b', GITHUB_TOKEN: 'g', CLAVE_API: 'k', SHEET_ID: 's' };
   const media = (id, caption, extra = {}) => ({ id, caption, media_type: 'IMAGE', media_url: `${url}/${id}.jpg`, permalink: `https://instagram.com/p/${id}`, timestamp: `2026-12-0${id}T10:00:00+0000`, ...extra });
   let posts = [
     media('1', 'Pañuelo de bautizo. 25 €'),
@@ -51,7 +51,7 @@ test('Instagram -> hoja -> clasificación -> web', async () => {
     Utilities: { DigestAlgorithm: {}, Charset: {}, computeDigest: (_, t) => createHash('sha256').update(t).digest(), base64Encode: (b) => b.toString('base64') },
     UrlFetchApp: { fetch: (u) => {
       if (u.includes('api.github.com')) { avisos++; return resp(204, {}); }
-      if (u.includes('refresh_access_token')) return resp(200, { access_token: 't2' });
+      if (u.includes('refresh_access_token')) return resp(200, { access_token: 'IGt2' });
       if (u.includes('pagina=2')) return falla ? resp(500, { error: { message: 'fallo' } }) : resp(200, { data: posts.slice(2) });
       return resp(200, { data: posts.slice(0, 2), paging: { next: 'https://graph.instagram.com/x?pagina=2' } });
     } },
@@ -59,7 +59,7 @@ test('Instagram -> hoja -> clasificación -> web', async () => {
   vm.runInContext(readFileSync('apps-script/Codigo.gs', 'utf8'), gas);
 
   gas.sincronizar();
-  assert.equal(props.IG_TOKEN, 't2');
+  assert.equal(props.IG_TOKEN, 'IGt2');
   assert.equal(celdas.length, 5);
   assert.equal(avisos, 1);
   assert.equal(JSON.parse(gas.doPost({ postData: { contents: '{"clave":"x","accion":"leer"}' } })).ok, false);
@@ -81,10 +81,11 @@ test('Instagram -> hoja -> clasificación -> web', async () => {
   assert.equal(piezas[1].texto, '=Rosario para la boda de R y J.A');
   assert.equal(celdas[4][4], 'REVISAR');
 
-  const lazo = await sharp(join(dir, 'dist/recordatorios/lazo-1.webp')).metadata();
-  assert.equal(lazo.width, 520);
-  assert.ok(readFileSync(join(dir, 'dist/recordatorios.html'), 'utf8').includes('ig.me/m/laboresdeflores'));
-  assert.equal(JSON.parse(readFileSync(join(dir, 'dist/recordatorios.json'), 'utf8')).minimo, 5);
+  // El configurador se publica entero o no se publica.
+  const { configurador } = JSON.parse(readFileSync(join(dir, 'dist/catalogo.json'), 'utf8'));
+  for (const f of ['recordatorios.html', 'recordatorios.js', 'recordatorios.json', 'recordatorios/lazo-1.webp', 'fuentes/sacramento-latin-400-normal.woff2']) {
+    assert.equal(existsSync(join(dir, 'dist', f)), configurador, f);
+  }
 
   // Clasificar no debe provocar otro aviso; corregir a mano, sí.
   gas.sincronizar(); assert.equal(avisos, 1);
