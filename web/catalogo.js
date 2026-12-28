@@ -6,6 +6,7 @@ const TODO = 'Todo';
 
 let datos;
 let elegida = TODO;
+let etiqueta = '';
 
 function pintarCategorias() {
   const conPiezas = datos.categorias.filter((c) => datos.piezas.some((p) => p.categorias.includes(c)));
@@ -19,11 +20,38 @@ function pintarCategorias() {
   }));
 }
 
+const direccion = (categoria, tipo) => {
+  if (categoria === TODO) return '';
+  return new URLSearchParams({ categoria, ...(tipo && { tipo }) }).toString();
+};
+
+function botonTipo(categoria, tipo, texto, pulsado) {
+  const li = crear('li');
+  const b = crear('button', { type: 'button', textContent: texto });
+  if (pulsado !== undefined) b.setAttribute('aria-pressed', String(pulsado));
+  b.addEventListener('click', () => {
+    if ($('ficha').open) $('ficha').close();
+    $('buscar').value = '';
+    location.hash = direccion(categoria, tipo);
+  });
+  li.append(b);
+  return li;
+}
+
+/** Solo aparecen los tipos que tienen piezas en la categoría elegida. */
+function pintarTipos() {
+  const enCategoria = datos.piezas.filter((p) => p.categorias.includes(elegida));
+  const tipos = (datos.etiquetas?.[elegida] ?? []).map((t) => [t, enCategoria.filter((p) => p.etiquetas.includes(t)).length]).filter(([, n]) => n);
+  $('etiquetas').hidden = tipos.length < 2;
+  $('etiquetas').replaceChildren(botonTipo(elegida, '', 'Todas', !etiqueta), ...tipos.map(([t, n]) => botonTipo(elegida, t, `${t} (${n})`, t === etiqueta)));
+}
+
 function pintarPiezas() {
   const busca = normalizar($('buscar').value.trim());
   const lista = datos.piezas.filter((p) =>
     (elegida === TODO || p.categorias.includes(elegida)) &&
-    (!busca || normalizar(`${p.titulo} ${p.texto} ${p.categorias.join(' ')}`).includes(busca)));
+    (!etiqueta || p.etiquetas.includes(etiqueta)) &&
+    (!busca || normalizar(`${p.titulo} ${p.texto} ${p.categorias.join(' ')} ${p.etiquetas.join(' ')}`).includes(busca)));
   $('recuento').textContent = lista.length === 1 ? '1 pieza' : `${lista.length} piezas`;
   $('vacio').hidden = lista.length > 0;
   $('vacio').textContent = busca
@@ -45,6 +73,8 @@ function abrir(p) {
   $('ficha-precio').textContent = p.precio;
   $('ficha-precio').hidden = !p.precio;
   $('ficha-categorias').textContent = p.categorias.join(', ');
+  $('ficha-etiquetas').replaceChildren(...p.etiquetas.map((t) => botonTipo(p.categorias.find((c) => datos.etiquetas[c].includes(t)), t, t)));
+  $('ficha-etiquetas').hidden = !p.etiquetas.length;
   $('ficha-descripcion').textContent = p.texto;
   $('ficha-descripcion').hidden = !p.texto || p.texto === p.titulo;
   $('ficha-enlace').href = p.enlace;
@@ -80,9 +110,13 @@ function acercar(si, x = 0.5, y = 0.5) {
 }
 
 function leerDireccion() {
-  const c = new URLSearchParams(location.hash.slice(1)).get('categoria');
+  const parametros = new URLSearchParams(location.hash.slice(1));
+  const c = parametros.get('categoria');
   elegida = datos.categorias.includes(c) ? c : TODO;
+  const t = parametros.get('tipo');
+  etiqueta = datos.etiquetas?.[elegida]?.includes(t) ? t : '';
   for (const b of $('categorias').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.textContent === elegida));
+  pintarTipos();
   pintarPiezas();
 }
 
