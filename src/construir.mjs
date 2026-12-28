@@ -1,5 +1,8 @@
-import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+// Escribe la web estática en dist/.
+import { existsSync } from 'node:fs';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 
+const LETRAS = ['mynerve', 'sacramento', 'over-the-rainbow'];
 const escapar = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /** Quita el bloque final de hashtags y saca un título de la primera línea. */
@@ -10,18 +13,23 @@ export function limpiarTexto(caption) {
   return { texto, titulo };
 }
 
-/** piezas: [{ id, titulo, texto, categorias, precio, enlace, fecha, imagenes:[{id,grande,pequena}] }] */
+/** piezas: [{ id, titulo, texto, categorias, etiquetas, precio, enlace, fecha, imagenes:[{id,grande,pequena}] }] */
 export async function construir(piezas, config, destino = 'dist') {
   await rm(destino, { recursive: true, force: true });
   await mkdir(`${destino}/img`, { recursive: true });
   await mkdir(`${destino}/fuentes`, { recursive: true });
-  for (const f of ['estilo.css', 'catalogo.js', 'logo.webp', 'icono.png', 'recordatorios.css', 'recordatorios.js']) await cp(`web/${f}`, `${destino}/${f}`);
-  // Imágenes del configurador, guardadas como texto en el repositorio.
-  await mkdir(`${destino}/recordatorios`, { recursive: true });
-  for (const f of await readdir('web/recordatorios')) {
-    if (f.endsWith('.b64')) await writeFile(`${destino}/recordatorios/${f.slice(0, -4)}`, Buffer.from(await readFile(`web/recordatorios/${f}`, 'utf8'), 'base64'));
+  for (const f of ['estilo.css', 'catalogo.js', 'logo.webp', 'icono.png']) await cp(`web/${f}`, `${destino}/${f}`);
+  // El configurador solo se publica si están sus imágenes y sus letras.
+  const letras = LETRAS.map((l) => [`${l}-latin-400-normal.woff2`, `node_modules/@fontsource/${l}/files/${l}-latin-400-normal.woff2`]);
+  const configurador = Boolean(config.recordatorios) && ['web/recordatorios/lazo-1.webp', ...letras.map(([, r]) => r)].every((r) => existsSync(r));
+  if (configurador) {
+    for (const f of ['recordatorios', 'recordatorios.css', 'recordatorios.js']) await cp(`web/${f}`, `${destino}/${f}`, { recursive: true });
+    for (const [n, r] of letras) await cp(r, `${destino}/fuentes/${n}`);
+    await writeFile(`${destino}/recordatorios.json`, JSON.stringify(config.recordatorios));
+  } else {
+    console.warn('Configurador de recordatorios desactivado: faltan sus imágenes o sus letras.');
   }
-  for (const [paquete, peso] of [['bellota-text', 400], ['bellota-text', 700], ['mynerve', 400], ['sacramento', 400], ['over-the-rainbow', 400]]) {
+  for (const [paquete, peso] of [['bellota-text', 400], ['bellota-text', 700]]) {
     const n = `${paquete}-latin-${peso}-normal.woff2`;
     await cp(`node_modules/@fontsource/${paquete}/files/${n}`, `${destino}/fuentes/${n}`);
   }
@@ -29,17 +37,17 @@ export async function construir(piezas, config, destino = 'dist') {
     await cp(i.grande, `${destino}/img/${i.id}-1200.webp`);
     await cp(i.pequena, `${destino}/img/${i.id}-480.webp`);
   }
-  for (const pagina of ['index.html', 'recordatorios.html']) {
+  for (const pagina of configurador ? ['index.html', 'recordatorios.html'] : ['index.html']) {
     const html = (await readFile(`web/${pagina}`, 'utf8'))
       .replaceAll('{{nombre}}', () => escapar(config.nombre))
       .replaceAll('{{descripcion}}', () => escapar(config.descripcion))
       .replaceAll('{{cuenta}}', () => escapar(config.cuenta));
     await writeFile(`${destino}/${pagina}`, html);
   }
-  await writeFile(`${destino}/recordatorios.json`, JSON.stringify(config.recordatorios));
   await writeFile(`${destino}/.nojekyll`, '');
   await writeFile(`${destino}/catalogo.json`, JSON.stringify({
     cuenta: config.cuenta,
+    configurador,
     categorias: config.categorias.map((c) => c.nombre),
     etiquetas: Object.fromEntries(config.categorias.map((c) => [c.nombre, Object.keys(c.etiquetas ?? {})])),
     piezas: piezas.map((p) => ({ ...p, imagenes: p.imagenes.map((i) => i.id) })),
