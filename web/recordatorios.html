@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diseña tu recordatorio: {{nombre}}</title>
+<meta name="description" content="Elige formato, lazo, letra y colores, y mira cómo queda tu recordatorio antes de pedirlo.">
+<link rel="icon" href="icono.png">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="recordatorios.css">
+</head>
+<body>
+<header class="cabecera-recordatorios">
+  <a href="./"><img src="logo.webp" alt="{{nombre}}: volver al catálogo"></a>
+  <div>
+    <h1>Diseña tu recordatorio</h1>
+    <p>Papel de algodón 100 % reciclado, hecho a mano, de 250 g. Lleva semillas de margarita, amapola y planta de hielo. Mide 20 × 5,5 cm.</p>
+  </div>
+</header>
+
+<main class="taller">
+  <section class="muestra" aria-label="Vista previa">
+    <div class="tarjeta" id="tarjeta">
+      <img id="v-lazo" class="v-lazo" alt="">
+      <svg id="v-dibujo" class="v-dibujo" viewBox="0 0 550 625" aria-hidden="true"></svg>
+      <div class="v-texto" id="v-texto"><p id="v-nombre"></p><p id="v-frase"></p></div>
+    </div>
+    <p class="nota">Vista orientativa. Recibirás el diseño definitivo para confirmarlo antes de imprimir y bordar.</p>
+  </section>
+
+  <form id="opciones" class="opciones" novalidate>
+    <fieldset><legend>Formato</legend><div id="formatos" class="tarjetas"></div></fieldset>
+    <fieldset><legend>Lazo</legend><div id="lazos" class="tarjetas lazos"></div></fieldset>
+    <fieldset><legend>Tipo de letra</legend><div id="letras" class="tarjetas letras"></div></fieldset>
+    <fieldset><legend>Color del texto</legend><div id="color-texto" class="colores"></div></fieldset>
+    <fieldset><legend>Color de la ilustración</legend><div id="color-dibujo" class="colores"></div></fieldset>
+    <fieldset class="datos">
+      <legend>Texto</legend>
+      <label>Nombre y apellidos <input name="nombre" maxlength="60" autocomplete="off"></label>
+      <label>Celebración <select name="celebracion"><option>Bautizo</option><option>Primera Comunión</option></select></label>
+      <label>Fecha <input name="fecha" type="date"></label>
+      <label>Iglesia <input name="iglesia" maxlength="70" autocomplete="off"></label>
+      <label>Localidad <input name="localidad" maxlength="40" autocomplete="off"></label>
+      <label class="ancho">O escribe tu propia frase <textarea name="frase" rows="3" maxlength="220"></textarea></label>
+    </fieldset>
+    <fieldset class="datos">
+      <legend>Cantidad</legend>
+      <label>Unidades <input name="unidades" type="number" inputmode="numeric" step="1"></label>
+      <p id="aviso-unidades" class="nota ancho"></p>
+    </fieldset>
+
+    <section class="pedido" aria-labelledby="t-pedido">
+      <h2 id="t-pedido">Tu pedido</h2>
+      <p id="total" role="status"></p>
+      <p id="falta" class="nota" hidden></p>
+      <ol>
+        <li><button type="button" class="boton" id="copiar">Copiar pedido</button></li>
+        <li><a class="boton claro" href="https://ig.me/m/{{cuenta}}" target="_blank" rel="noopener">Abrir el chat de Instagram</a> y pegarlo</li>
+      </ol>
+      <label for="resumen">Esto es lo que se copia</label>
+      <textarea id="resumen" readonly rows="12"></textarea>
+      <p class="nota">Lo que escribes se queda en tu dispositivo hasta que tú lo envías.</p>
+    </section>
+  </form>
+</main>
+<script src="recordatorios.js" type="module"></script>
+</body>
+</html>
