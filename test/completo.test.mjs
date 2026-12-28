@@ -77,9 +77,14 @@ test('Instagram -> hoja -> clasificación -> web', async () => {
     return JSON.parse(readFileSync(join(dir, 'dist/catalogo.json'), 'utf8')).piezas;
   };
   let piezas = await publicar();
-  assert.deepEqual(piezas.map((p) => [p.id, p.categorias, p.precio]), [['2', ['Cintas de ramo'], ''], ['1', ['Pañuelos'], '25 €']]);
-  assert.equal(piezas[0].texto, '=Rosario para la boda de R y J.A');
+  assert.deepEqual(piezas.map((p) => [p.id, p.categorias, p.precio]), [['3', ['Recordatorios'], ''], ['2', ['Cintas de ramo'], ''], ['1', ['Pañuelos'], '25 €']]);
+  assert.equal(piezas[1].texto, '=Rosario para la boda de R y J.A');
   assert.equal(celdas[4][4], 'REVISAR');
+
+  const lazo = await sharp(join(dir, 'dist/recordatorios/lazo-1.webp')).metadata();
+  assert.equal(lazo.width, 520);
+  assert.ok(readFileSync(join(dir, 'dist/recordatorios.html'), 'utf8').includes('ig.me/m/laboresdeflores'));
+  assert.equal(JSON.parse(readFileSync(join(dir, 'dist/recordatorios.json'), 'utf8')).minimo, 5);
 
   // Clasificar no debe provocar otro aviso; corregir a mano, sí.
   gas.sincronizar(); assert.equal(avisos, 1);
