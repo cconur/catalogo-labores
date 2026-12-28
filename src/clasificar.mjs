@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 
 export const REVISAR = 'REVISAR';
+export const FUERA = 'FUERA'; // no es una pieza: no se publica
 const ROSARIOS = 'Rosarios';
 const CINTAS = 'Cintas de ramo';
 const VIRGENCITAS = 'Virgencitas';
@@ -18,6 +19,7 @@ const SACRAMENTO = ['bautizo', 'bautizos', 'bautismo', 'comunion', 'comuniones',
 
 /** true = boda, false = bautizo o comunión, null = no se sabe */
 function esBoda(texto) {
+  if (contiene(texto, ['testigo', 'testigos'])) return null; // rosarios de regalo, no cintas
   const boda = contiene(texto, RAMO);
   const sacramento = contiene(texto, SACRAMENTO);
   return boda === sacramento ? null : boda;
@@ -39,12 +41,21 @@ function desempatar(lista, texto) {
   return lista;
 }
 
+/** Lo ya revisado a mano y las fotos ajenas se resuelven antes que nada. */
+export function clasificarPrevio(fila, config, inicial = {}) {
+  if (inicial[fila.id]) return { categorias: inicial[fila.id].split(', '), motivo: 'foto revisada' };
+  const texto = normalizar(fila.texto).replace(/#/g, '');
+  if (contiene(texto, config.excluir ?? [])) return { categorias: [FUERA], motivo: 'foto ajena' };
+  return null;
+}
+
 /** Devuelve { categorias, motivo } o null si el texto no lo aclara. */
 export function clasificarTexto(caption, categorias) {
   const todo = normalizar(caption);
   const cuerpo = todo.replace(/#[\p{L}\p{N}_]+/gu, ' ');
   const hashtags = (todo.match(/#[\p{L}\p{N}_]+/gu) ?? []).map((h) => h.slice(1).replace(/_/g, ' ')).join(' | ');
-  const enHashtags = buscar(hashtags, categorias);
+  // En algunas categorías el hashtag se usa como tema, no como pieza ("hashtags": false).
+  const enHashtags = buscar(hashtags, categorias.filter((c) => c.hashtags !== false));
 
   const enCuerpo = buscar(cuerpo, categorias);
   if (enCuerpo.length) {
@@ -92,8 +103,8 @@ export function extraerPrecio(caption) {
 }
 
 /** Cambia cuando cambia el texto o las reglas; así no se repite trabajo. */
-export const huella = (fila, config) =>
-  createHash('sha1').update(JSON.stringify([fila.texto, config.categorias, config.visionOtros, config.modelo, config.confianzaMinima])).digest('hex').slice(0, 12);
+export const huella = (fila, config, inicial = {}) =>
+  createHash('sha1').update(JSON.stringify([fila.texto, inicial[fila.id] ?? '', config.excluir, config.categorias, config.visionOtros, config.modelo, config.confianzaMinima])).digest('hex').slice(0, 12);
 
 /** Decide qué se enseña. Tu columna siempre gana a la automática. */
 export function resolver(fila, config) {
