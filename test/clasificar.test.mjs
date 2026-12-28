@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FUERA, REVISAR, clasificarPrevio, clasificarTexto, clasificarVision, extraerPrecio, huella, resolver } from '../src/clasificar.mjs';
+import { FUERA, REVISAR, clasificarPrevio, clasificarTexto, clasificarVision, etiquetar, extraerPrecio, huella, resolver } from '../src/clasificar.mjs';
 import { limpiarTexto } from '../src/construir.mjs';
 
 const config = JSON.parse(readFileSync('config.json', 'utf8'));
@@ -60,6 +60,15 @@ test('la clasificación revisada solo usa categorías que existen', () => {
   const nombres = new Set([FUERA, ...config.categorias.map((c) => c.nombre)]);
   const inicial = JSON.parse(readFileSync('clasificacion-inicial.json', 'utf8'));
   for (const v of Object.values(inicial)) for (const c of v.split(', ')) assert.ok(nombres.has(c), c);
+});
+test('etiquetas: las tuyas, las revisadas y las del texto', () => {
+  const f = { id: '1', categorias: '', texto: 'Virgen de la Esperanza con corona de margaritas #virgenniña' };
+  assert.deepEqual(etiquetar(f, ['Virgencitas'], config), ['Virgen de la Esperanza']);
+  assert.deepEqual(etiquetar(f, ['Virgencitas'], config, { 1: 'Virgen con niño' }), ['Virgen con niño']);
+  assert.deepEqual(etiquetar({ ...f, categorias: 'Virgencitas, virgen nina' }, ['Virgencitas'], config, { 1: 'Virgen con niño' }), ['Virgen Niña']);
+  assert.deepEqual(resolver({ ...f, categorias: 'Virgen Niña', categoria_auto: 'Virgencitas', visible: '' }, config).categorias, ['Virgencitas']);
+  const todas = new Set(config.categorias.flatMap((c) => Object.keys(c.etiquetas ?? {})));
+  for (const v of Object.values(JSON.parse(readFileSync('etiquetas-iniciales.json', 'utf8')))) for (const e of v.split(', ')) assert.ok(todas.has(e), e);
 });
 test('precio', () => {
   assert.equal(extraerPrecio('Precio: 25 €'), '25 €');
