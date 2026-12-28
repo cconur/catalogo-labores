@@ -24,7 +24,27 @@
         "a round wooden hoop with a line embroidery of a praying woman",
         "an oval embroidery hoop with the Virgin Mary holding a baby"
       ],
-      "hashtags": false
+      "hashtags": false,
+      "etiquetas": {
+        "Virgen Niña": [
+          "virgen niña",
+          "virgencita niña"
+        ],
+        "Virgen de la Esperanza": [
+          "virgen de la esperanza",
+          "virgencita de la esperanza",
+          "virgen de la dulce espera"
+        ],
+        "Virgen con niño": [
+          "virgen con niño",
+          "virgencita con niño",
+          "con niño en brazos"
+        ],
+        "Niño Jesús": [
+          "bastidor con niño jesús",
+          "niño chiquito"
+        ]
+      }
     },
     {
       "nombre": "Rosarios",
@@ -35,7 +55,25 @@
       "vision": [
         "a fabric ribbon embroidered with rosary beads and a cross",
         "a candle tied with an embroidered ribbon with a cross"
-      ]
+      ],
+      "etiquetas": {
+        "Para vela": [
+          "vela",
+          "velas"
+        ],
+        "Con bolsita": [
+          "bolsita",
+          "bolsitas"
+        ],
+        "Para testigos": [
+          "testigo",
+          "testigos"
+        ],
+        "Para el pelo": [
+          "lazo para el pelo",
+          "lazo para el día de su primera comunión"
+        ]
+      }
     },
     {
       "nombre": "Iniciales y nombres",
@@ -51,7 +89,20 @@
       "vision": [
         "an embroidery hoop with a large monogram initial letter",
         "an embroidery hoop with an embroidered name and flowers"
-      ]
+      ],
+      "etiquetas": {
+        "Una inicial": [
+          "inicial"
+        ],
+        "Monogramas": [
+          "monograma",
+          "monogramas"
+        ],
+        "Nombres": [
+          "nombre bordado",
+          "con nombre"
+        ]
+      }
     },
     {
       "nombre": "Cintas de ramo",
@@ -72,7 +123,18 @@
       "vision": [
         "a bridal bouquet with hanging embroidered ribbons",
         "a long fabric ribbon embroidered with initials and flowers"
-      ]
+      ],
+      "etiquetas": {
+        "Con rosario": [
+          "rosario"
+        ],
+        "Con flores bordadas": [
+          "flores bordadas"
+        ],
+        "Con frase": [
+          "frase"
+        ]
+      }
     },
     {
       "nombre": "Flores bordadas",
@@ -84,7 +146,27 @@
       ],
       "vision": [
         "an embroidery hoop with embroidered wildflowers"
-      ]
+      ],
+      "etiquetas": {
+        "Margaritas": [
+          "margarita",
+          "margaritas"
+        ],
+        "Mimosas": [
+          "mimosa",
+          "mimosas"
+        ],
+        "Achillea": [
+          "achillea"
+        ],
+        "Coronas de flores": [
+          "corona de flores"
+        ],
+        "Flores silvestres": [
+          "flores silvestres",
+          "silvestre"
+        ]
+      }
     },
     {
       "nombre": "Casa y mesa",
@@ -99,7 +181,17 @@
       "vision": [
         "embroidered cloth napkins",
         "an embroidered decorative cushion"
-      ]
+      ],
+      "etiquetas": {
+        "Servilletas": [
+          "servilleta",
+          "servilletas"
+        ],
+        "Cojines": [
+          "cojín",
+          "cojines"
+        ]
+      }
     },
     {
       "nombre": "Cruces",
@@ -109,7 +201,15 @@
       ],
       "vision": [
         "an embroidery hoop with an embroidered cross and a name"
-      ]
+      ],
+      "etiquetas": {
+        "Cruz en bastidor": [
+          "bastidor"
+        ],
+        "Cruz de tela": [
+          "cruz de tela"
+        ]
+      }
     },
     {
       "nombre": "Pañuelos",
@@ -122,7 +222,18 @@
       "vision": [
         "a white embroidered handkerchief with lace border",
         "a square white cloth handkerchief with an embroidered sentence"
-      ]
+      ],
+      "etiquetas": {
+        "Para padrino o novio": [
+          "padrino",
+          "padrinos",
+          "novio"
+        ],
+        "Para bautizo": [
+          "pañuelo de bautizo",
+          "mi bautizo"
+        ]
+      }
     },
     {
       "nombre": "Recordatorios",
@@ -151,7 +262,41 @@
         "an embroidery hoop with an embroidered house",
         "embroidered shoes or cap",
         "an embroidery hoop with wedding rings"
-      ]
+      ],
+      "etiquetas": {
+        "Porta anillos": [
+          "porta anillos",
+          "portaanillos",
+          "porta alianzas"
+        ],
+        "Casitas": [
+          "casita",
+          "casitas"
+        ],
+        "Logos": [
+          "logo"
+        ],
+        "Zapatillas y gorras": [
+          "zapatillas",
+          "zapatos",
+          "gorra",
+          "gorras"
+        ],
+        "Bolsas": [
+          "bolsa",
+          "bolsas"
+        ],
+        "Lazos": [
+          "lazo",
+          "lazos"
+        ],
+        "Animales": [
+          "perro",
+          "perros",
+          "mascota",
+          "oso"
+        ]
+      }
     }
   ],
   "visionOtros": [
