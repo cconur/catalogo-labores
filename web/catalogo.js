@@ -42,7 +42,7 @@ function botonTipo(categoria, tipo, texto, pulsado) {
 function pintarTipos() {
   const enCategoria = datos.piezas.filter((p) => p.categorias.includes(elegida));
   const tipos = (datos.etiquetas?.[elegida] ?? []).map((t) => [t, enCategoria.filter((p) => p.etiquetas.includes(t)).length]).filter(([, n]) => n);
-  $('disenar').hidden = elegida !== 'Recordatorios';
+  $('disenar').hidden = !datos.configurador || elegida !== 'Recordatorios';
   $('etiquetas').hidden = tipos.length < 2;
   $('etiquetas').replaceChildren(botonTipo(elegida, '', 'Todas', !etiqueta), ...tipos.map(([t, n]) => botonTipo(elegida, t, `${t} (${n})`, t === etiqueta)));
 }
@@ -78,7 +78,7 @@ function abrir(p) {
   $('ficha-etiquetas').hidden = !p.etiquetas.length;
   $('ficha-descripcion').textContent = p.texto;
   $('ficha-descripcion').hidden = !p.texto || p.texto === p.titulo;
-  const recordatorio = p.categorias.length === 1 && p.categorias[0] === 'Recordatorios';
+  const recordatorio = datos.configurador && p.categorias.length === 1 && p.categorias[0] === 'Recordatorios';
   $('ficha-disenar').hidden = !recordatorio;
   $('ficha-encargar').hidden = recordatorio;
   $('ficha-enlace').href = p.enlace;
