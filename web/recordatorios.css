@@ -1,0 +1,72 @@
+@font-face { font-family: "Letra 1"; font-display: swap; src: local("Noteworthy Light"), local("Noteworthy-Light"), url(fuentes/mynerve-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Letra 2"; font-display: swap; src: url(fuentes/sacramento-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Letra 3"; font-display: swap; src: url(fuentes/over-the-rainbow-latin-400-normal.woff2) format("woff2"); }
+
+.cabecera-recordatorios { display: grid; grid-template-columns: auto 1fr; gap: 1.2rem 2.5rem; align-items: center; padding: 1.4rem var(--margen); }
+.cabecera-recordatorios img { display: block; width: 11rem; height: auto; }
+.cabecera-recordatorios h1 { margin: 0 0 .4rem; font: 700 clamp(1.9rem, 4.4vw, 3.2rem)/1.1 "Bellota Text", "Trebuchet MS", sans-serif; color: var(--hilo); letter-spacing: 0; }
+.cabecera-recordatorios p { margin: 0; max-width: 62ch; }
+
+.taller { display: grid; grid-template-columns: minmax(17rem, 1fr) minmax(0, 1.7fr); gap: 2.5rem clamp(1.5rem, 5vw, 5rem); align-items: start; padding-top: 1rem; }
+.muestra { position: sticky; top: 1rem; }
+.tarjeta { position: relative; container-type: inline-size; width: min(11.8rem, calc((100dvh - 11rem) * .275), 46vw); aspect-ratio: 5.5 / 20; margin: 1.8rem auto 1.2rem; background: #f4f5f3 url(recordatorios/papel.webp) center / 200px; box-shadow: 0 1px 2px rgb(39 48 79 / .35), 0 10px 22px rgb(39 48 79 / .22); }
+.v-lazo { position: absolute; width: 205%; left: -52.5%; top: 0; transform: translateY(-38%); filter: drop-shadow(0 2px 2px rgb(39 48 79 / .3)); }
+.v-dibujo { position: absolute; left: 0; top: 13.5%; width: 100%; mix-blend-mode: multiply; }
+.v-texto { position: absolute; inset: 47% 6cqw 3%; overflow: hidden; text-align: center; overflow-wrap: anywhere; }
+.v-texto p { margin: 0; }
+#v-nombre { font-size: 1.28em; line-height: 1.3; margin-bottom: .7em; }
+#v-frase { line-height: 1.42; }
+.nota { font-size: 1rem; max-width: 46ch; }
+.muestra .nota { margin: 0 auto; text-align: center; max-width: 32ch; }
+
+.opciones { display: grid; gap: 2rem; min-width: 0; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+legend, .pedido h2 { margin: 0 0 .7rem; padding: 0; font: 700 1.35rem/1.2 "Bellota Text", "Trebuchet MS", sans-serif; }
+.tarjetas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
+.tarjetas.lazos { grid-template-columns: repeat(4, 1fr); }
+.tarjetas label { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: .4rem; padding: .6rem; background: var(--cinta); cursor: pointer; line-height: 1.3; outline: 2px dotted transparent; outline-offset: -2px; }
+.tarjetas label:hover { outline-color: var(--hilo); }
+.tarjetas label:has(:checked) { outline: 3px solid var(--granate); }
+.tarjetas label:has(:focus-visible), .colores label:has(:focus-visible) { box-shadow: 0 0 0 3px var(--cinta), 0 0 0 6px var(--hilo); }
+.tarjetas input, .colores input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+.tarjetas img { display: block; width: 100%; aspect-ratio: 5 / 6; object-fit: cover; }
+.lazos img { aspect-ratio: 5 / 2.4; object-fit: contain; }
+.letras span { font-size: 1.5rem; line-height: 1.5; text-align: center; }
+.tarjetas b { color: var(--granate); }
+
+.colores { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
+.colores label { position: relative; display: block; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--c); border: 3px solid var(--cinta); cursor: pointer; }
+.colores label:has(:checked) { outline: 3px solid var(--granate); outline-offset: 2px; }
+.colores label.otro { width: auto; border-radius: 0; display: flex; align-items: center; gap: .6rem; padding: 0 .8rem; background: var(--cinta); }
+.colores input[type="color"] { width: 2.2rem; height: 1.9rem; padding: 0; border: 0; background: none; cursor: pointer; }
+
+.datos { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.2rem; }
+.datos legend { grid-column: 1 / -1; }
+.datos label { display: grid; gap: .25rem; }
+.ancho { grid-column: 1 / -1; }
+.datos p { margin: 0; }
+.datos input, .datos select, .opciones textarea { width: 100%; min-height: 2.9rem; padding: .5rem .7rem; border: 1px solid var(--hilo); border-radius: 0; background: var(--cinta); color: inherit; font: inherit; }
+.pedido { padding: 1.5rem; background: var(--cinta); }
+.pedido ol { margin: 1rem 0 1.4rem; padding-left: 1.3rem; display: grid; gap: 1.1rem; }
+.pedido #total { margin: 0; font-size: 1.25rem; }
+.pedido #total b { color: var(--granate); }
+button.boton { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+.boton.claro { display: inline-block; background: none; color: var(--hilo); box-shadow: inset 0 0 0 2px var(--hilo); }
+.boton.claro:hover { background: var(--hilo); color: #fff; }
+.pedido textarea { resize: vertical; margin-top: .3rem; font-size: 1rem; }
+
+.enlace-diseno { margin: 0 0 1.6rem; }
+
+@media (max-width: 52rem) {
+  .taller { grid-template-columns: minmax(0, 1fr); }
+  .muestra { position: static; }
+  .tarjeta { width: min(11.8rem, 46vw); }
+}
+@media (max-width: 34rem) {
+  .cabecera-recordatorios { grid-template-columns: 1fr; }
+  .tarjetas { gap: .5rem; }
+  .tarjetas label { padding: .4rem; font-size: 1rem; }
+  .tarjetas.lazos { grid-template-columns: 1fr 1fr; }
+  .tarjetas.letras { grid-template-columns: 1fr; }
+  .datos { grid-template-columns: 1fr; }
+}

@@ -21,7 +21,9 @@ a:hover { color: var(--granate); }
 h1 { margin: 0; line-height: 0; }
 h1 img { display: block; width: min(78vw, 25rem); height: auto; }
 .presentacion p { margin: 0 0 .5rem; max-width: 34ch; }
+#portada-disenar { margin: 1.3rem 0; }
 .presentacion a { font-weight: 700; }
+.presentacion .boton { display: inline-block; }
 
 /* La cinta: tela blanca deshilachada, con un nudo bordado por categoría */
 .cinta { position: sticky; top: 0; z-index: 2; background: var(--cinta); margin: 7px 0; }
@@ -46,6 +48,11 @@ h1 img { display: block; width: min(78vw, 25rem); height: auto; }
   clip-path: path("M8.5 15C3 10.5 0 7.6 0 4.4 0 1.8 1.9 0 4.3 0 6 0 7.6 1 8.5 2.6 9.4 1 11 0 12.7 0 15.1 0 17 1.8 17 4.4 17 7.6 14 10.5 8.5 15Z"); }
 
 main { padding: 2rem var(--margen) 4rem; }
+/* Tipos dentro de una categoría */
+.filtros { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem .6rem; margin: 0 0 1.6rem; padding: 0; }
+.filtros button { min-height: 2.75rem; padding: .2rem 1rem; border: 2px dotted var(--hilo); background: none; color: inherit; font: inherit; cursor: pointer; }
+.filtros button:hover { color: var(--granate); border-color: var(--granate); }
+.filtros button[aria-pressed="true"] { border: 2px solid var(--granate); background: var(--cinta); color: var(--granate); font-weight: 700; }
 .barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .8rem 2rem; margin-bottom: 1.4rem; }
 .barra p { margin: 0; }
 .buscador { display: flex; align-items: center; gap: .7rem; }

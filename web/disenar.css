@@ -1,0 +1,34 @@
+@font-face { font-family: L-redonda; font-display: swap; src: local("Century Gothic"), url(fuentes/questrial-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: L-fina; font-display: swap; src: url(fuentes/over-the-rainbow-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: L-sacramento; font-display: swap; src: url(fuentes/sacramento-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: L-benilla; font-display: swap; src: url(fuentes/oooh-baby-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: L-charmonman; font-display: swap; src: url(fuentes/charmonman-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: L-mano; font-display: swap; src: local("Bradley Hand Bold"), local("BradleyHandITCTT-Bold"), url(fuentes/kalam-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: L-firma; font-display: swap; src: url(fuentes/ms-madi-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: L-chancery; font-display: swap; src: local("Apple Chancery"), local("Apple-Chancery"), url(fuentes/charm-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: L-lovely; font-display: swap; src: url(fuentes/licorice-latin-400-normal.woff2) format("woff2"); }
+
+.indice { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 1.4rem; }
+.indice a { display: grid; grid-template-rows: 15rem auto auto; gap: .5rem; height: 100%; padding: 1.2rem; background: var(--cinta); text-decoration: none; }
+.indice a:hover strong { text-decoration: underline; text-underline-offset: .2em; }
+.indice svg, .indice img { width: 100%; height: 15rem; object-fit: contain; }
+.indice strong { font-size: 1.25rem; line-height: 1.25; }
+
+#lienzo svg { display: block; width: 100%; max-width: 25rem; max-height: calc(100dvh - 13rem); margin: 0 auto; }
+#ampliacion svg { display: block; width: 100%; max-width: 27rem; margin: .8rem auto; }
+.muestra .nota { margin-top: .8rem; }
+.lista { display: grid; gap: .5rem; }
+.lista label { position: relative; display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; padding: .8rem 1rem; background: var(--cinta); cursor: pointer; line-height: 1.3; }
+.lista label:hover { box-shadow: inset 0 0 0 1px var(--hilo); }
+.lista label:has(:checked) { box-shadow: inset 0 0 0 3px var(--granate); }
+.lista label:has(:focus-visible) { outline: 3px solid var(--hilo); outline-offset: 2px; }
+.lista input { position: absolute; opacity: 0; pointer-events: none; }
+.lista b { color: var(--granate); white-space: nowrap; }
+.letras { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
+.letras label { min-height: 4rem; justify-content: center; }
+.colores .nombre { flex-basis: 100%; margin: 0; font-size: 1rem; }
+
+@media (max-width: 52rem) {
+  #lienzo svg { max-height: 62dvh; }
+  .tarjetas.letras { grid-template-columns: 1fr 1fr; }
+}

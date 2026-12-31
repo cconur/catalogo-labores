@@ -14,6 +14,7 @@
   <h1><img src="logo.webp" width="998" height="816" alt="{{nombre}}"></h1>
   <div class="presentacion">
     <p>{{descripcion}}</p>
+    <p id="portada-disenar" hidden><a class="boton" href="disenar.html">Diseña tu pieza</a></p>
     <p><a href="https://ig.me/m/{{cuenta}}" target="_blank" rel="noopener">Escríbeme para encargar la tuya</a></p>
   </div>
 </header>
@@ -21,6 +22,8 @@
 <nav class="cinta" aria-label="Categorías"><ul id="categorias"></ul></nav>
 
 <main>
+  <p id="disenar" class="acciones" hidden></p>
+  <ul id="etiquetas" class="filtros" aria-label="Tipos dentro de la categoría" hidden></ul>
   <div class="barra">
     <p id="recuento" role="status"></p>
     <label class="buscador"><span>Buscar</span><input id="buscar" type="search" autocomplete="off"></label>
@@ -39,9 +42,11 @@
       <h2 id="ficha-titulo"></h2>
       <p id="ficha-precio" class="precio"></p>
       <p id="ficha-categorias" class="etiquetas"></p>
+      <ul id="ficha-etiquetas" class="filtros"></ul>
       <p id="ficha-descripcion" class="descripcion"></p>
       <p class="acciones">
-        <a class="boton" href="https://ig.me/m/{{cuenta}}" target="_blank" rel="noopener">Encargar por mensaje</a>
+        <span id="ficha-disenar" class="acciones"></span>
+        <a id="ficha-encargar" class="boton" href="https://ig.me/m/{{cuenta}}" target="_blank" rel="noopener">Encargar por mensaje</a>
         <a id="ficha-enlace" target="_blank" rel="noopener">Ver en Instagram</a>
       </p>
     </div>

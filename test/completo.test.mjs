@@ -32,7 +32,7 @@ test('Instagram -> hoja -> clasificación -> web', async () => {
       }),
     }),
   };
-  const props = { IG_TOKEN: 't', IG_TOKEN_FECHA: '0', GITHUB_REPO: 'a/b', GITHUB_TOKEN: 'g', CLAVE_API: 'k', SHEET_ID: 's' };
+  const props = { IG_TOKEN: 'IGt', IG_TOKEN_FECHA: '0', GITHUB_REPO: 'a/b', GITHUB_TOKEN: 'g', CLAVE_API: 'k', SHEET_ID: 's' };
   const media = (id, caption, extra = {}) => ({ id, caption, media_type: 'IMAGE', media_url: `${url}/${id}.jpg`, permalink: `https://instagram.com/p/${id}`, timestamp: `2026-12-0${id}T10:00:00+0000`, ...extra });
   let posts = [
     media('1', 'Pañuelo de bautizo. 25 €'),
@@ -51,7 +51,7 @@ test('Instagram -> hoja -> clasificación -> web', async () => {
     Utilities: { DigestAlgorithm: {}, Charset: {}, computeDigest: (_, t) => createHash('sha256').update(t).digest(), base64Encode: (b) => b.toString('base64') },
     UrlFetchApp: { fetch: (u) => {
       if (u.includes('api.github.com')) { avisos++; return resp(204, {}); }
-      if (u.includes('refresh_access_token')) return resp(200, { access_token: 't2' });
+      if (u.includes('refresh_access_token')) return resp(200, { access_token: 'IGt2' });
       if (u.includes('pagina=2')) return falla ? resp(500, { error: { message: 'fallo' } }) : resp(200, { data: posts.slice(2) });
       return resp(200, { data: posts.slice(0, 2), paging: { next: 'https://graph.instagram.com/x?pagina=2' } });
     } },
@@ -59,14 +59,14 @@ test('Instagram -> hoja -> clasificación -> web', async () => {
   vm.runInContext(readFileSync('apps-script/Codigo.gs', 'utf8'), gas);
 
   gas.sincronizar();
-  assert.equal(props.IG_TOKEN, 't2');
+  assert.equal(props.IG_TOKEN, 'IGt2');
   assert.equal(celdas.length, 5);
   assert.equal(avisos, 1);
   assert.equal(JSON.parse(gas.doPost({ postData: { contents: '{"clave":"x","accion":"leer"}' } })).ok, false);
 
   // El modelo no está disponible en la prueba: la publicación sin texto debe quedar en REVISAR.
   const dir = mkdtempSync(join(tmpdir(), 'cat-'));
-  for (const f of ['src', 'web', 'config.json', 'package.json']) cpSync(f, join(dir, f), { recursive: true });
+  for (const f of ['src', 'web', 'config.json', 'clasificacion-inicial.json', 'etiquetas-iniciales.json', 'configuradores.json', 'package.json']) cpSync(f, join(dir, f), { recursive: true });
   symlinkSync(resolve('node_modules'), join(dir, 'node_modules'));
   const cfg = JSON.parse(readFileSync('config.json', 'utf8'));
   const { writeFileSync } = await import('node:fs');
@@ -77,9 +77,15 @@ test('Instagram -> hoja -> clasificación -> web', async () => {
     return JSON.parse(readFileSync(join(dir, 'dist/catalogo.json'), 'utf8')).piezas;
   };
   let piezas = await publicar();
-  assert.deepEqual(piezas.map((p) => [p.id, p.categorias, p.precio]), [['2', ['Cintas de ramo'], ''], ['1', ['Pañuelos'], '25 €']]);
-  assert.equal(piezas[0].texto, '=Rosario para la boda de R y J.A');
+  assert.deepEqual(piezas.map((p) => [p.id, p.categorias, p.precio]), [['3', ['Recordatorios'], ''], ['2', ['Cintas de ramo'], ''], ['1', ['Pañuelos'], '25 €']]);
+  assert.equal(piezas[1].texto, '=Rosario para la boda de R y J.A');
   assert.equal(celdas[4][4], 'REVISAR');
+
+  // El configurador se publica entero o no se publica.
+  const { configuradores } = JSON.parse(readFileSync(join(dir, 'dist/catalogo.json'), 'utf8'));
+  for (const f of ['recordatorios.html', 'recordatorios.js', 'recordatorios.json', 'disenar.html', 'configuradores.json', 'recordatorios/lazo-1.webp', 'fuentes/sacramento-latin-400-normal.woff2']) {
+    assert.equal(existsSync(join(dir, 'dist', f)), configuradores.length > 0, f);
+  }
 
   // Clasificar no debe provocar otro aviso; corregir a mano, sí.
   gas.sincronizar(); assert.equal(avisos, 1);
