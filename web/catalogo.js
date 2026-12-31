@@ -25,6 +25,8 @@ const direccion = (categoria, tipo) => {
   return new URLSearchParams({ categoria, ...(tipo && { tipo }) }).toString();
 };
 
+const botonDisenar = (c) => crear('a', { className: 'boton', href: c.url, textContent: c.texto });
+
 function botonTipo(categoria, tipo, texto, pulsado) {
   const li = crear('li');
   const b = crear('button', { type: 'button', textContent: texto });
@@ -42,7 +44,9 @@ function botonTipo(categoria, tipo, texto, pulsado) {
 function pintarTipos() {
   const enCategoria = datos.piezas.filter((p) => p.categorias.includes(elegida));
   const tipos = (datos.etiquetas?.[elegida] ?? []).map((t) => [t, enCategoria.filter((p) => p.etiquetas.includes(t)).length]).filter(([, n]) => n);
-  $('disenar').hidden = !datos.configurador || elegida !== 'Recordatorios';
+  const accesos = datos.configuradores.filter((c) => c.categoria === elegida && (!etiqueta || !c.etiqueta || c.etiqueta === etiqueta));
+  $('disenar').hidden = !accesos.length;
+  $('disenar').replaceChildren(...accesos.map(botonDisenar));
   $('etiquetas').hidden = tipos.length < 2;
   $('etiquetas').replaceChildren(botonTipo(elegida, '', 'Todas', !etiqueta), ...tipos.map(([t, n]) => botonTipo(elegida, t, `${t} (${n})`, t === etiqueta)));
 }
@@ -78,9 +82,10 @@ function abrir(p) {
   $('ficha-etiquetas').hidden = !p.etiquetas.length;
   $('ficha-descripcion').textContent = p.texto;
   $('ficha-descripcion').hidden = !p.texto || p.texto === p.titulo;
-  const recordatorio = datos.configurador && p.categorias.length === 1 && p.categorias[0] === 'Recordatorios';
-  $('ficha-disenar').hidden = !recordatorio;
-  $('ficha-encargar').hidden = recordatorio;
+  const accesos = datos.configuradores.filter((c) => p.categorias.includes(c.categoria) && (!c.etiqueta || p.etiquetas.includes(c.etiqueta)));
+  $('ficha-disenar').hidden = !accesos.length;
+  $('ficha-disenar').replaceChildren(...accesos.map(botonDisenar));
+  $('ficha-encargar').className = accesos.length ? '' : 'boton';
   $('ficha-enlace').href = p.enlace;
   const fotos = $('ficha-fotos');
   fotos.replaceChildren(...p.imagenes.map((id, i) => {
@@ -139,6 +144,7 @@ $('buscar').addEventListener('input', pintarPiezas);
 
 try {
   datos = window.CATALOGO ?? await fetch('catalogo.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  $('portada-disenar').hidden = !datos.configuradores.length;
   pintarCategorias();
   leerDireccion();
   addEventListener('hashchange', leerDireccion);

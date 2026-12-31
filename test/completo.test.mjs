@@ -66,7 +66,7 @@ test('Instagram -> hoja -> clasificación -> web', async () => {
 
   // El modelo no está disponible en la prueba: la publicación sin texto debe quedar en REVISAR.
   const dir = mkdtempSync(join(tmpdir(), 'cat-'));
-  for (const f of ['src', 'web', 'config.json', 'clasificacion-inicial.json', 'etiquetas-iniciales.json', 'package.json']) cpSync(f, join(dir, f), { recursive: true });
+  for (const f of ['src', 'web', 'config.json', 'clasificacion-inicial.json', 'etiquetas-iniciales.json', 'configuradores.json', 'package.json']) cpSync(f, join(dir, f), { recursive: true });
   symlinkSync(resolve('node_modules'), join(dir, 'node_modules'));
   const cfg = JSON.parse(readFileSync('config.json', 'utf8'));
   const { writeFileSync } = await import('node:fs');
@@ -82,9 +82,9 @@ test('Instagram -> hoja -> clasificación -> web', async () => {
   assert.equal(celdas[4][4], 'REVISAR');
 
   // El configurador se publica entero o no se publica.
-  const { configurador } = JSON.parse(readFileSync(join(dir, 'dist/catalogo.json'), 'utf8'));
-  for (const f of ['recordatorios.html', 'recordatorios.js', 'recordatorios.json', 'recordatorios/lazo-1.webp', 'fuentes/sacramento-latin-400-normal.woff2']) {
-    assert.equal(existsSync(join(dir, 'dist', f)), configurador, f);
+  const { configuradores } = JSON.parse(readFileSync(join(dir, 'dist/catalogo.json'), 'utf8'));
+  for (const f of ['recordatorios.html', 'recordatorios.js', 'recordatorios.json', 'disenar.html', 'configuradores.json', 'recordatorios/lazo-1.webp', 'fuentes/sacramento-latin-400-normal.woff2']) {
+    assert.equal(existsSync(join(dir, 'dist', f)), configuradores.length > 0, f);
   }
 
   // Clasificar no debe provocar otro aviso; corregir a mano, sí.

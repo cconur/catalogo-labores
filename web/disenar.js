@@ -1,0 +1,407 @@
+const $ = (id) => document.getElementById(id);
+const crear = (t, p = {}) => Object.assign(document.createElement(t), p);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const euros = (n) => `${n.toLocaleString('es-ES', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 })} €`;
+
+const HILOS = [['#3b3b40', 'Gris oscuro'], ['#8c2438', 'Granate'], ['#c96f82', 'Rosa'], ['#b4694f', 'Teja'], ['#2f4a7c', 'Azul'], ['#7d9cc0', 'Azul claro'], ['#66713a', 'Verde'], ['#7b5a93', 'Malva'], ['#b98322', 'Ocre']];
+const PALETAS = {
+  tela: { titulo: 'Color de la cinta', inicial: 0, valores: [['#f6f5f3', 'Blanco'], ['#d3ccbb', 'Crudo'], ['#abc7dc', 'Azul'], ['#f2ccd2', 'Rosa'], ['#a6b3a4', 'Verde']] },
+  texto: { titulo: 'Color del texto', inicial: 1, valores: HILOS, libre: true },
+  motivo: { titulo: 'Color de los motivos bordados', inicial: 6, valores: HILOS, libre: true },
+  manto: { titulo: 'Color del manto', inicial: 5, valores: HILOS, libre: true },
+  flores: { titulo: 'Color de las flores', inicial: 2, valores: HILOS, libre: true },
+  terciopelo: { titulo: 'Color del terciopelo', inicial: 0, valores: [['#6a152b', 'Burdeos'], ['#0682a6', 'Turquesa'], ['#876640', 'Camel'], ['#6f5231', 'Marrón'], ['#074253', 'Petróleo'], ['#8e3e27', 'Teja'], ['#e2b5b9', 'Rosa'], ['#c19648', 'Mostaza'], ['#5a6836', 'Verde oliva']] },
+};
+// Datos inventados: solo se ven mientras no se escribe nada.
+const CAMPOS = {
+  frase: ['Frase', 'Por amor y para amar'], nombre: ['Nombre', 'Lucía'], novios: ['Nombres de los novios', 'Alejandra y Manuel'], iniciales: ['Iniciales', 'A & M'],
+  inicial: ['Inicial', 'L'], fecha: ['Fecha', '2027-05-22'], idea: ['Cuéntame tu idea', ''],
+};
+const TAMANO = { redonda: 0.86, fina: 0.92, sacramento: 1.25, benilla: 1.2, charmonman: 0.95, mano: 0.95, firma: 1.35, chancery: 1.05, lovely: 1.35 };
+
+// ---------- Dibujos ----------
+let semilla = 7;
+const azar = () => { semilla = (semilla * 16807) % 2147483647; return semilla / 2147483647; };
+const polar = (cx, cy, rx, ry, g) => [cx + rx * Math.cos((g * Math.PI) / 180), cy + ry * Math.sin((g * Math.PI) / 180)];
+
+/** Puntada: trazo con brillo de hilo encima. */
+const hilo = (d, c, w = 5) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".33" stroke-width="${w * 0.36}" stroke-dasharray="${w * 1.1} ${w * 1.3}" stroke-linecap="round"/>`;
+const nudo = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x - r * 0.3}" cy="${y - r * 0.35}" r="${r * 0.32}" fill="#fff" opacity=".45"/>`;
+const flor = (x, y, r, c, centro = '#e0b04c') => `${[0, 72, 144, 216, 288].map((g) => { const [a, b] = polar(x, y, r, r, g - 90); return `<circle cx="${a}" cy="${b}" r="${r * 0.68}" fill="${c}"/><circle cx="${a - r * 0.15}" cy="${b - r * 0.2}" r="${r * 0.2}" fill="#fff" opacity=".35"/>`; }).join('')}<circle cx="${x}" cy="${y}" r="${r * 0.45}" fill="${centro}"/>`;
+const hoja = (x, y, l, g, c = '#74804a') => `<path transform="translate(${x} ${y}) rotate(${g})" d="M0 0Q${l * 0.5} ${-l * 0.36} ${l} 0Q${l * 0.5} ${l * 0.36} 0 0Z" fill="${c}"/><path transform="translate(${x} ${y}) rotate(${g})" d="M${l * 0.12} 0H${l * 0.85}" stroke="#fff" stroke-opacity=".35" stroke-width="1.4"/>`;
+const rama = (x, y, g, c = '#74804a') => `<g transform="translate(${x} ${y}) rotate(${g})">${hilo('M0 22Q3 0 0 -20', c, 3)}${[-16, -4, 8].map((k) => hoja(0, k, 17, -38, c) + hoja(0, k, 17, 218, c)).join('')}${hoja(0, -18, 15, -90, c)}</g>`;
+const ramillete = (x, y, e, c) => `<g transform="translate(${x} ${y}) scale(${e})">${hoja(-10, 4, 34, 168)}${hoja(10, 4, 34, 12)}${hoja(-8, 9, 24, 140)}${hoja(8, 9, 24, 40)}${flor(0, 0, 10, c)}${flor(-23, -7, 6.5, c)}${flor(23, -7, 6.5, c)}</g>`;
+const cruz = (x, y, e = 1) => `<g transform="translate(${x} ${y}) scale(${e})">${[-4, 0, 4].map((k) => hilo(`M${k} -30V34`, '#7a5039', 5)).join('')}${[-4, 0, 4].map((k) => hilo(`M-23 ${-9 + k}H23`, '#7a5039', 5)).join('')}</g>`;
+const corazon = (x, y) => `<path transform="translate(${x} ${y})" d="M0 19C-16 7-20-1-17-9-13-18-3-16 0-8 3-16 13-18 17-9 20-1 16 7 0 19Z" fill="#8d1b34"/><path transform="translate(${x} ${y})" d="M-9-7L-5 6M0-4V13M9-7L5 6" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>${hilo(`M${x} ${y - 18}V${y - 34}M${x - 7} ${y - 19}L${x - 13} ${y - 31}M${x + 7} ${y - 19}L${x + 13} ${y - 31}`, '#c9962f', 3)}`;
+const texto = (t, x, y, tam, d, max, extra = '') => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-family="L-${d.letra}" font-size="${tam * TAMANO[d.letra]}" fill="${d.c.texto}" data-max="${max}" ${extra}>${esc(t)}</text>`;
+const lazoTela = (x, y, e, c, brillo = '.16') => `<g transform="translate(${x} ${y}) scale(${e})"><path d="M-4 4C-24 40-40 70-52 104L-32 100-22 110C-12 74 0 40 6 8ZM4 4C24 40 40 70 52 104L32 100 22 110C12 74 0 40-6 8Z" fill="${c}"/><path d="M0 0C-26-32-72-36-84-22-92-4-84 20-70 24-44 28-16 14 0 4 16 14 44 28 70 24 84 20 92-4 84-22 72-36 26-32 0 0Z" fill="${c}"/><path d="M-14-6C-36-20-60-24-74-16M14-6C36-20 60-24 74-16M-14 6C-34 16-52 18-66 14M14 6C34 16 52 18 66 14" fill="none" stroke="#fff" stroke-opacity="${brillo}" stroke-width="6" stroke-linecap="round"/><rect x="-13" y="-12" width="26" height="27" rx="8" fill="${c}"/><rect x="-13" y="-12" width="26" height="27" rx="8" fill="#000" opacity=".14"/></g>`;
+
+/** Lazo de encaje con las puntas abiertas sobre el bastidor. */
+const lazoEncaje = (x, y) => `<g transform="translate(${x} ${y})"><g fill="#f1e9d5" stroke="#d8caa8" stroke-width="1.5"><path d="M-4 0C-70 14-140 70-178 158L-150 170C-122 98-66 48 6 22Z"/><path d="M4 0C70 14 140 70 178 158L150 170C122 98 66 48-6 22Z"/><path d="M0 6C-22-24-60-30-74-16-80 4-72 24-60 28-38 30-14 18 0 6 14 18 38 30 60 28 72 24 80 4 74-16 60-30 22-24 0 6Z"/></g><g fill="none" stroke="#c5b48c" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"><path d="M-20 14C-80 36-134 88-162 154M20 14C80 36 134 88 162 154M-60 0C-40-6-24-2-14 5M60 0C40-6 24-2 14 5M-60 14C-44 16-28 14-16 9M60 14C44 16 28 14 16 9"/></g><rect x="-12" y="-7" width="24" height="27" rx="8" fill="#e6dabd" stroke="#cdbd97"/></g>`;
+
+const DEFS = '<defs><pattern id="trama" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 1.5H6M0 4.5H6" stroke="#fff" stroke-opacity=".4"/><path d="M1.5 0V6M4.5 0V6" stroke="#5b5546" stroke-opacity=".1"/></pattern><linearGradient id="madera" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9683a"/><stop offset=".5" stop-color="#7d4522"/><stop offset="1" stop-color="#9a5b30"/></linearGradient><pattern id="encaje" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#fdfcf8"/><path d="M12 3a5 5 0 0 1 0 9 5 5 0 0 1 0-9M3 12a5 5 0 0 1 9 0 5 5 0 0 1-9 0" fill="none"/><g fill="#b9ac94" fill-opacity=".62"><circle cx="6" cy="6" r="3.2"/><circle cx="18" cy="6" r="3.2"/><circle cx="6" cy="18" r="3.2"/><circle cx="18" cy="18" r="3.2"/><circle cx="12" cy="12" r="1.7"/><circle cx="0" cy="0" r="1.7"/><circle cx="24" cy="0" r="1.7"/><circle cx="0" cy="24" r="1.7"/><circle cx="24" cy="24" r="1.7"/></g></pattern><filter id="sombra" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#27304f" flood-opacity=".28"/></filter></defs>';
+const svg = (w, h, dentro) => `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vista previa del diseño">${DEFS}${dentro}</svg>`;
+
+function flecos(x, y1, y2, lado, c) {
+  let d = '';
+  for (let y = y1; y < y2; y += 5) d += `M${x} ${y}l${lado * (5 + azar() * 9)} ${azar() * 7 - 3}`;
+  return `<path d="${d}" stroke="${c}" stroke-width="1.7" fill="none"/>`;
+}
+
+function cinta(d) {
+  semilla = 7;
+  const { tela, motivo } = d.c;
+  const rosario = d.pieza.id === 'rosario' || d.modelo.patron === 'rosario';
+  const [A, B] = [175, 345];
+  const tira = (x) => `<rect x="${x - 58}" y="118" width="116" height="862" fill="${tela}"/>${flecos(x - 57, 120, 980, -1, tela)}${flecos(x + 57, 120, 980, 1, tela)}<rect x="${x - 58}" y="118" width="116" height="862" fill="url(#trama)"/>`;
+  let s = `<g filter="url(#sombra)"><path d="M${A - 58} 120L215 22 305 62 ${A + 58} 120Z" fill="${tela}"/><path d="M${B + 58} 120L305 22 215 62 ${B - 58} 120Z" fill="${tela}"/><path d="M${B + 58} 120L305 22 215 62 ${B - 58} 120Z" fill="#27304f" opacity=".08"/>${tira(A)}${tira(B)}</g>`;
+  const lineas = d.lineas;
+  const inicio = rosario ? (lineas.length > 1 ? 470 : 600) : lineas.length > 1 ? 440 : 560;
+  if (rosario) {
+    const cuentas = (x, y, hasta) => {
+      let r = '', n = 0;
+      for (; y < hasta; y += 17, n++) r += n % 13 === 11 ? flor(x, y, 6, '#c77f86') : n % 13 === 12 ? flor(x, y + 3, 5, '#efe3c4', '#c9962f') : nudo(x, y, 4.2, motivo);
+      return r;
+    };
+    s += cuentas(A, 140, lineas.length ? inicio - 40 : 950) + cuentas(B, 140, 690) + corazon(B, 742) + flor(B, 784, 6, '#c77f86') + flor(B, 804, 5, '#efe3c4', '#c9962f') + [826, 842, 858].map((y) => nudo(B, y, 4.2, motivo)).join('') + flor(B, 878, 6, '#c77f86') + cruz(B, 925, 1);
+    if (d.modelo.flores) s += ramillete(A, inicio - 16, 1.05, '#c77f86');
+  } else {
+    for (const [x, hasta, k] of [[A, inicio - 40, 0], [B, 950, 1]]) {
+      let i = k;
+      for (let y = 165; y < hasta; y += 74, i++) {
+        const lado = i % 2 ? 14 : -14;
+        s += i % 2 ? rama(x + lado, y, 22) : `<g>${hilo(`M${x + lado} ${y}q${-lado} 14 ${-lado * 1.4} 30`, '#74804a', 3)}${hoja(x + lado * 0.2, y + 18, 14, lado > 0 ? 20 : 160)}${flor(x + lado, y, 9, motivo)}</g>`;
+        s += nudo(x - lado, y + 38, 3.6, '#c9962f');
+      }
+    }
+  }
+  if (lineas.length) s += `<g transform="translate(${A} ${(inicio + 960) / 2}) rotate(90)" class="tira" data-largo="${960 - inicio - 20}">${lineas.map((l) => texto(l, 0, 3, 50, d, 9999)).join('')}</g>`;
+  return svg(520, 1000, s);
+}
+
+/** Reparte los textos de la cinta uno tras otro y los encoge si no caben. */
+function repartir(raiz) {
+  const g = raiz.querySelector('.tira');
+  if (!g) return;
+  const t = [...g.querySelectorAll('text')];
+  const hueco = 46;
+  const anchos = t.map((x) => x.getComputedTextLength());
+  const total = anchos.reduce((a, b) => a + b, 0) + hueco * (t.length - 1);
+  const e = Math.min(1, Number(g.dataset.largo) / total);
+  let x = (-total * e) / 2;
+  t.forEach((n, i) => { n.setAttribute('font-size', Number(n.getAttribute('font-size')) * e); n.setAttribute('x', x + (anchos[i] * e) / 2); x += (anchos[i] + hueco) * e; });
+}
+
+function ampliada(d) {
+  if (d.pieza.dibujo !== 'cinta' || !d.lineas.length) return '';
+  const h = d.lineas.length * 62 + 44;
+  return `<svg viewBox="0 0 600 ${h}" role="img" aria-label="Texto ampliado"><rect width="600" height="${h}" fill="${d.c.tela}"/>${d.lineas.map((l, i) => texto(l, 300, 50 + i * 62, 44, d, 540)).join('')}</svg>`;
+}
+
+function bastidor(redondo, contenido, arriba = '') {
+  const [rx, ry] = redondo ? [222, 222] : [205, 258];
+  return svg(500, 640, `<g filter="url(#sombra)"><rect x="236" y="${350 - ry - 34}" width="28" height="26" rx="6" fill="none" stroke="#5e5138" stroke-width="7"/><ellipse cx="250" cy="350" rx="${rx + 12}" ry="${ry + 12}" fill="url(#madera)"/><ellipse cx="250" cy="350" rx="${rx + 4}" ry="${ry + 4}" fill="none" stroke="#d9a06c" stroke-opacity=".35" stroke-width="2"/></g><ellipse cx="250" cy="350" rx="${rx - 6}" ry="${ry - 6}" fill="#f7f5f1"/><ellipse cx="250" cy="350" rx="${rx - 6}" ry="${ry - 6}" fill="url(#trama)"/>${contenido}${arriba}`);
+}
+
+function corona(puntos, c) {
+  return puntos.map(([x, y], i) => flor(x, y, i % 3 ? 7.5 : 9.5, c, i % 2 ? '#f0d9a8' : '#e0b04c')).join('') + puntos.filter((_, i) => i % 3 === 1).map(([x, y]) => hoja(x, y - 10, 15, -70)).join('');
+}
+
+function virgen(d) {
+  const { manto, flores } = d.c;
+  const m = d.modelo;
+  const piel = '#c98a78';
+  let s;
+  if (m.virgen === 'nina') {
+    const aro = Array.from({ length: m.aro ? 17 : 24 }, (_, i, ) => polar(275, 238, 139, 143, 153 + (i * 264) / (m.aro ? 16 : 23)));
+    s = `<g transform="translate(97 95) scale(.58)">${m.aro ? aro.map(([x, y], i) => flor(x, y, i % 2 ? 12 : 15, flores) + (i % 3 === 1 ? hoja(x, y, 30, 153 + (i * 264) / 16 + 40) : '')).join('') : aro.map(([x, y]) => nudo(x, y, 9.5, '#b98322')).join('')}
+      ${hilo('M382 246C392 184 340 137 282 138C214 139 166 184 168 246C168 280 172 304 177 326', manto, 9)}${hilo('M382 246C312 232 262 272 233 330C208 382 186 440 184 540C206 586 236 610 273 610C322 609 354 580 352 536C351 512 345 492 337 474L298 471C272 446 248 402 236 350', manto, 9)}
+      ${hilo('M382 246C378 284 350 314 314 325L306 333L309 342L301 351C280 368 246 360 233 345M205 398Q223 418 243 399M337 474C336 440 331 408 317 391C308 388 306 402 306 420C305 432 306 444 310 456C304 448 300 441 295 440C292 452 301 462 304 472', piel, 8)}${hilo('M298 309Q302 320 313 316', '#3b3b40', 4)}
+      ${m.manto ? `${hoja(250, 505, 34, 200)}${hoja(262, 560, 34, 18)}${hoja(232, 540, 28, 120)}${flor(262, 520, 15, flores)}${flor(228, 505, 10, flores)}${flor(300, 565, 11, flores)}${flor(245, 562, 9, flores)}${flor(330, 200, 10, flores)}${flor(348, 214, 8, flores)}` : ''}</g>`;
+  } else if (m.virgen === 'esperanza') {
+    const c = Array.from({ length: 13 }, (_, i) => [90 + i * 6.4, 112 + Math.sin(i * 0.5) * 3 + (i % 2) * 7]);
+    s = `<g transform="translate(85 66) scale(1.4)">${hilo('M100 106C104 92 122 84 138 88C150 91 157 97 160 106M96 124C82 160 68 236 50 310C80 312 104 324 126 340C104 300 90 268 93 226C96 186 102 158 114 134', manto, 3.6)}
+      ${hilo('M112 172C116 186 134 192 146 178M108 176C104 190 114 204 96 226H154M146 178C150 194 164 202 154 226C168 240 186 268 181 292C179 304 172 312 165 320', '#6f5a33', 3.4)}
+      ${hilo('M158 124C159 138 160 146 154 152L156 157C150 168 138 170 122 156M136 168L139 184M102 230C106 252 114 262 118 282C130 298 144 308 158 316M126 236C124 256 136 268 140 284C152 296 160 298 172 296M158 300L176 298M158 306L178 304', piel, 3)}${hilo('M143 143Q147 149 152 146', '#3b3b40', 2)}<g transform="scale(1)">${c.map(([x, y], i) => flor(x, y, i % 3 ? 4 : 5, flores)).join('')}</g></g>`;
+  } else {
+    const c = Array.from({ length: 11 }, (_, i) => [205 + i * 12.6, 228 + i * 3.6 + (i % 2) * 12]);
+    s = `${hilo('M238 206C258 176 306 172 324 210C338 238 340 268 342 330C343 356 340 372 336 390', manto, 5.5)}${hilo('M246 418C274 420 306 402 324 366M262 436C292 438 318 426 334 408', manto, 5.5)}
+      ${hilo('M232 250C230 268 222 278 226 288C230 294 240 292 244 300C248 316 262 322 276 314', piel, 4.6)}${hilo('M246 268Q252 276 260 272', '#3b3b40', 3.4)}
+      ${hilo('M206 330C196 344 202 362 216 368C232 374 246 364 248 350M206 366C186 380 180 404 184 432C180 446 184 454 194 456M248 356C262 366 268 384 256 404C246 420 228 434 206 446M212 398C224 408 238 404 246 394', piel, 4.6)}
+      <path d="M200 336C194 314 210 300 228 302C246 300 260 318 252 340C246 328 238 326 230 330C220 326 208 328 200 336Z" fill="#8a5432"/>${hilo('M206 322Q216 308 230 312M222 320Q236 312 246 324', '#a96f45', 3)}${corona(c, flores)}`;
+    if (d.textos.nombre) s = `<g transform="translate(14 -22) scale(.95)">${s}</g>`;
+  }
+  const nombre = d.modelo.campos.includes('nombre') ? d.textos.nombre : '';
+  if (nombre) s += texto(nombre, 250, 513, 46, d, 230);
+  const lazo = lazoEncaje(250, 84);
+  return bastidor(false, s, lazo);
+}
+
+function alianzas(d) {
+  const redondo = d.op.forma === 'Redondo, 17 cm';
+  const [rx, ry] = redondo ? [176, 172] : [160, 208];
+  let s = '';
+  for (let g = 105; g <= 262; g += 17) { const [x, y] = polar(250, 350, rx, ry, g); s += hoja(x, y, 32, g + 58) + hoja(x, y, 28, g + 128) + (Math.round((g - 105) / 17) % 2 ? flor(x + 4, y - 6, 9, d.c.flores) + flor(x - 8, y + 7, 7, d.c.flores) : ''); }
+  for (let g = -82; g <= 78; g += 13) { const [x, y] = polar(250, 350, rx, ry, g); s += hoja(x, y, 22, g - 60, '#8b9468') + flor(x + 6, y - 5, 4.6, '#efe3c4', '#c9962f') + flor(x - 7, y + 4, 4, '#efe3c4', '#c9962f'); }
+  const y0 = redondo ? 268 : 262;
+  s += texto(d.textos.novios, 250, y0, 45, d, redondo ? 232 : 206) + texto(d.textos.fecha, 250, y0 + 48, 31, d, 190);
+  s += `<g fill="none" stroke-width="7"><circle cx="238" cy="${y0 + 128}" r="25" stroke="#c79a3a"/><circle cx="264" cy="${y0 + 132}" r="22" stroke="#d9b458"/></g>${lazoTela(250, y0 + 104, 0.78, d.c.terciopelo)}`;
+  return bastidor(redondo, s);
+}
+
+function partir(t, max) {
+  const r = [];
+  for (const parrafo of t.split('\n')) {
+    let l = '';
+    for (const p of parrafo.split(/\s+/).filter(Boolean)) { if (l && (l + ' ' + p).length > max) { r.push(l); l = p; } else l = l ? `${l} ${p}` : p; }
+    if (l) r.push(l);
+  }
+  return r;
+}
+
+function panuelo(d) {
+  const encaje = d.pieza.encaje;
+  let s;
+  if (encaje) {
+    let o = '';
+    for (let i = 0; i < 20; i++) { const k = 42 + i * 27.2; o += `<circle cx="${k}" cy="30" r="14"/><circle cx="${k}" cy="570" r="14"/><circle cx="30" cy="${k}" r="14"/><circle cx="570" cy="${k}" r="14"/>`; }
+    s = `<g filter="url(#sombra)"><g fill="#fdfcf8" stroke="#cfc4ae" stroke-width="1.5">${o}</g><rect x="28" y="28" width="544" height="544" fill="url(#encaje)"/></g><path d="M28 28L140 140M572 28L460 140M28 572L140 460M572 572L460 460" stroke="#cfc4ae" stroke-width="2"/><rect x="136" y="136" width="328" height="328" fill="#fcfbf8"/><rect x="136" y="136" width="328" height="328" fill="url(#trama)"/><rect x="136" y="136" width="328" height="328" fill="none" stroke="#cfc4ae" stroke-width="4" stroke-dasharray="6 5"/>`;
+  } else {
+    s = `<g filter="url(#sombra)"><rect x="30" y="30" width="540" height="540" fill="#fdfdfc"/></g><rect x="30" y="30" width="540" height="540" fill="url(#trama)"/><g fill="none" stroke="#c9ccd4">${[64, 72, 80, 88].map((k) => `<rect x="${k}" y="${k}" width="${600 - 2 * k}" height="${600 - 2 * k}"/>`).join('')}</g>`;
+  }
+  const ancho = encaje ? 292 : 400;
+  const bloques = [];
+  const frase = d.modelo.fija ?? d.textos.frase;
+  const breve = frase.length < 14;
+  for (const l of partir(frase, encaje ? 22 : 26)) bloques.push({ t: l, a: breve ? 46 : 36, h: breve ? 62 : 46 });
+  if (d.modelo.flores) bloques.push({ flores: 1, h: 58 });
+  if (d.modelo.campos.includes('inicial')) bloques.push({ t: d.textos.inicial, a: 92, h: 104 });
+  if (d.modelo.campos.includes('nombre') && d.textos.nombre) bloques.push({ t: d.textos.nombre, a: 40, h: 56 });
+  if (d.modelo.campos.includes('fecha') && d.textos.fecha) bloques.push({ t: d.textos.fecha, a: 28, h: 40 });
+  const alto = bloques.reduce((a, b) => a + b.h, 0);
+  const e = Math.min(1, (encaje ? 300 : 410) / alto);
+  let y = 300 - (alto * e) / 2;
+  for (const b of bloques) { s += b.flores ? ramillete(300, y + (b.h * e) / 2, 1.15 * e, d.c.flores) : texto(b.t, 300, y + (b.h * e) / 2, b.a * e, d, ancho); y += b.h * e; }
+  return svg(600, 600, s);
+}
+
+const DIBUJOS = { cinta, virgen, alianzas, panuelo };
+
+function encajar(raiz) {
+  for (const t of raiz.querySelectorAll('text')) {
+    const l = t.getComputedTextLength();
+    if (l > Number(t.dataset.max)) t.setAttribute('font-size', (Number(t.getAttribute('font-size')) * Number(t.dataset.max)) / l);
+  }
+}
+
+// ---------- Formulario ----------
+const f = $('opciones');
+let datos;
+let pieza;
+let motivoElegido = false; // la clienta ya ha escogido color de motivos
+
+const modeloDe = (p) => p.modelos.find((m) => m.id === f.elements.modelo?.value) ?? p.modelos[0];
+const enFecha = (v) => v.split('-').reverse().join('.');
+
+function radio(nombre, valor, contenido, marcada, clase = '') {
+  const l = crear('label', { className: clase });
+  l.append(crear('input', { type: 'radio', name: nombre, value: valor, checked: marcada }), ...contenido);
+  return l;
+}
+function grupo(titulo, clase, hijos, id = '') {
+  const g = crear('fieldset', { id });
+  const d = crear('div', { className: clase });
+  d.append(...hijos);
+  g.append(crear('legend', { textContent: titulo }), d);
+  return g;
+}
+
+function paleta(clave) {
+  const p = PALETAS[clave];
+  const hijos = p.valores.map(([c, n], i) => {
+    const l = radio(`color-${clave}`, `${n}|${c}`, [], i === p.inicial);
+    l.style.setProperty('--c', c);
+    l.title = n;
+    l.firstChild.setAttribute('aria-label', n);
+    return l;
+  });
+  if (p.libre) {
+    const s = crear('input', { type: 'color', value: '#8a9a5b' });
+    s.setAttribute('aria-label', `${p.titulo}: elegir otro`);
+    const l = radio(`color-${clave}`, 'otro', [s, 'Otro color'], false, 'otro');
+    s.addEventListener('input', () => { l.firstChild.checked = true; pintar(); });
+    hijos.push(l);
+  }
+  hijos.push(crear('p', { className: 'nombre', id: `nombre-${clave}` }));
+  return grupo(p.titulo, 'colores', hijos, `g-${clave}`);
+}
+function color(clave) {
+  const v = f.elements[`color-${clave}`].value;
+  if (v !== 'otro') { const [n, c] = v.split('|'); return [c, n]; }
+  const c = f.querySelector(`#g-${clave} [type="color"]`).value;
+  return [c, `Otro (${c})`];
+}
+
+function montar() {
+  const precio = (m) => crear('b', { textContent: `${m.desde ? 'Desde ' : ''}${euros(m.precio)}` });
+  const partes = [grupo('Modelo', 'lista', pieza.modelos.map((m, i) => radio('modelo', m.id, [crear('span', { textContent: m.nombre }), precio(m)], i === 0)))];
+  for (const o of pieza.opciones ?? []) partes.push(grupo(o.titulo, 'lista', o.valores.map((v, i) => radio(`op-${o.id}`, v.nombre, [crear('span', { textContent: v.nombre }), ...(v.precio ? [crear('b', { textContent: `+ ${euros(v.precio)}` })] : [])], i === 0))));
+
+  const usados = [...new Set(pieza.modelos.flatMap((m) => m.campos))];
+  const caja = crear('fieldset', { className: 'datos', id: 'g-textos' });
+  caja.append(crear('legend', { textContent: 'Texto' }));
+  for (const c of Object.keys(CAMPOS).filter((k) => usados.includes(k))) {
+    const largo = c === 'frase' || c === 'idea';
+    const l = crear('label', { id: `campo-${c}`, className: largo ? 'ancho' : '' });
+    const e = largo ? crear('textarea', { name: c, rows: c === 'idea' ? 4 : 2, maxLength: c === 'idea' ? 600 : 160 }) : crear('input', { name: c, type: c === 'fecha' ? 'date' : 'text', maxLength: c === 'inicial' ? 2 : 45, autocomplete: 'off' });
+    if (c !== 'fecha') e.placeholder = c === 'idea' ? 'Colores, flores, símbolos, referencias…' : `Por ejemplo, ${CAMPOS[c][1]}`;
+    l.append(crear('span'), e);
+    caja.append(l);
+  }
+  caja.append(crear('p', { id: 'aviso-frase', className: 'nota ancho' }));
+  partes.push(caja, grupo('Tipo de letra', 'tarjetas letras', pieza.letras.map((l, i) => { const s = crear('span', { textContent: `Letra ${i + 1}` }); s.style.fontFamily = `L-${l}`; return radio('letra', l, [s], i === 0); }), 'g-letra'));
+  partes.push(...pieza.colores.map(paleta));
+  const u = crear('label', { textContent: 'Unidades ' });
+  u.append(crear('input', { name: 'unidades', type: 'number', min: 1, value: 1, step: 1, inputMode: 'numeric' }));
+  const cantidad = crear('fieldset', { className: 'datos' });
+  cantidad.append(crear('legend', { textContent: 'Cantidad' }), u);
+  partes.push(cantidad);
+  $('campos').replaceChildren(...partes);
+}
+
+/** Todo lo que hace falta para dibujar y para el resumen. */
+function leer(p, conFormulario = true) {
+  const m = conFormulario ? modeloDe(p) : p.modelos[0];
+  const escrito = {};
+  const textos = {};
+  for (const c of m.campos) {
+    const v = conFormulario ? f.elements[c].value.trim() : '';
+    escrito[c] = v;
+    const ejemplo = (m.opcionales ?? []).includes(c) ? '' : CAMPOS[c][1];
+    textos[c] = c === 'fecha' ? ((v || ejemplo) && enFecha(v || ejemplo)) : v || ejemplo;
+  }
+  const c = {};
+  const nombres = {};
+  for (const k of p.colores) [c[k], nombres[k]] = conFormulario ? color(k) : PALETAS[k].valores[PALETAS[k].inicial];
+  const op = Object.fromEntries((p.opciones ?? []).map((o) => [o.id, conFormulario ? f.elements[`op-${o.id}`].value : o.valores[0].nombre]));
+  const lineas = ['frase', 'nombre', 'iniciales', 'fecha'].filter((k) => textos[k]).map((k) => textos[k].replace(/\s+/g, ' '));
+  return { pieza: p, modelo: m, letra: conFormulario ? f.elements.letra.value : p.letras[0], escrito, textos, lineas, c, nombres, op };
+}
+
+function pintar() {
+  const m = modeloDe(pieza);
+  // Cuentas verdes en el rosario, flores azules en la cinta floral, salvo que se elija otra cosa.
+  if (!motivoElegido && f.elements['color-motivo']) f.elements['color-motivo'][m.patron === 'flores' ? 5 : 6].checked = true;
+  for (const k of Object.keys(CAMPOS)) {
+    const l = $(`campo-${k}`);
+    if (!l) continue;
+    l.hidden = !m.campos.includes(k);
+    l.firstChild.textContent = CAMPOS[k][0] + ((m.opcionales ?? []).includes(k) ? ' (opcional)' : '');
+  }
+  const conTexto = m.campos.some((k) => k !== 'idea') || Boolean(m.fija);
+  $('g-textos').hidden = !m.campos.length;
+  $('g-letra').hidden = !conTexto;
+  if ($('g-texto')) $('g-texto').hidden = !conTexto;
+  if (pieza.dibujo === 'panuelo' && $('g-flores')) $('g-flores').hidden = !m.flores;
+
+  const d = leer(pieza);
+  for (const k of pieza.colores) $(`nombre-${k}`).textContent = d.nombres[k];
+  $('lienzo').innerHTML = DIBUJOS[pieza.dibujo](d);
+  $('ampliacion').innerHTML = ampliada(d);
+  encajar($('lienzo'));
+  encajar($('ampliacion'));
+  repartir($('lienzo'));
+
+  const frase = d.escrito.frase ?? '';
+  const larga = m.maximo && frase.length > m.maximo * 1.25; // el máximo es orientativo: se deja margen
+  $('aviso-frase').textContent = !m.campos.includes('frase') ? '' : larga ? `Tu frase tiene ${frase.length} caracteres y es algo larga: el precio puede variar.` : `Lo habitual son unos ${m.maximo} caracteres.`;
+
+  const n = Number(f.elements.unidades.value);
+  const valida = Number.isInteger(n) && n >= 1;
+  const extras = (pieza.opciones ?? []).map((o) => o.valores.find((v) => v.nombre === d.op[o.id])).filter((v) => v.precio);
+  const unidad = m.precio + extras.reduce((a, v) => a + v.precio, 0);
+  const desde = m.desde || larga;
+  const total = `${desde ? 'desde ' : ''}${euros(n * unidad + pieza.envio)}`;
+  $('total').replaceChildren(...(valida ? [`${n} × ${euros(unidad)} + ${euros(pieza.envio)} de envío a España = `, crear('b', { textContent: total })] : ['Indica al menos 1 unidad.']));
+  $('condiciones').textContent = m.nota ?? '';
+  $('condiciones').hidden = !m.nota;
+
+  const faltan = m.campos.filter((k) => k !== 'idea' && !(m.opcionales ?? []).includes(k) && !d.escrito[k]).map((k) => CAMPOS[k][0].toLowerCase());
+  $('falta').hidden = !faltan.length;
+  $('falta').textContent = `Te falta por escribir: ${new Intl.ListFormat('es').format(faltan)}. En la vista previa se ven datos inventados.`;
+  $('copiar').disabled = !valida;
+  $('copiar').textContent = 'Copiar pedido';
+
+  const visible = (k) => !$(`g-${k}`)?.hidden;
+  $('resumen').value = [
+    `Hola, me gustaría encargar: ${pieza.titulo}`, '',
+    `Modelo: ${m.nombre}`,
+    ...(pieza.opciones ?? []).map((o) => `${o.titulo}: ${d.op[o.id]}`),
+    ...(m.fija ? [`Frase: ${m.fija.replace(/\n/g, ' / ')}`] : []),
+    ...m.campos.map((k) => `${k === 'idea' ? 'Mi idea' : CAMPOS[k][0]}: ${(k === 'fecha' && d.escrito[k] ? d.escrito[k].split('-').reverse().join('/') : d.escrito[k]) || ((m.opcionales ?? []).includes(k) || k === 'idea' ? 'no' : 'por confirmar')}`),
+    ...(conTexto ? [`Letra: ${pieza.letras.indexOf(d.letra) + 1}`] : []),
+    ...pieza.colores.filter(visible).map((k) => `${PALETAS[k].titulo}: ${d.nombres[k]}`), '',
+    `Unidades: ${valida ? n : 'por confirmar'}`,
+    ...(valida ? [`Total: ${total}, con envío a España`] : []),
+  ].join('\n');
+}
+
+function indice() {
+  document.title = 'Diseña tu pieza';
+  $('titulo').textContent = 'Diseña tu pieza';
+  $('descripcion').textContent = 'Elige qué te gustaría encargar.';
+  const minimo = (p) => Math.min(...p.modelos.map((m) => m.precio));
+  $('piezas-disenables').replaceChildren(...datos.configuradores.map((p) => {
+    const li = crear('li');
+    const a = crear('a', { href: `#${p.id}`, innerHTML: DIBUJOS[p.dibujo](leer(p, false)) });
+    a.append(crear('strong', { textContent: p.titulo }), crear('span', { textContent: `Desde ${euros(minimo(p))}` }));
+    li.append(a);
+    return li;
+  }), ...(datos.recordatorios ? [(() => {
+    const li = crear('li');
+    const a = crear('a', { href: 'recordatorios.html' });
+    a.append(crear('img', { src: window.FOTOS?.['formato-2'] ?? 'recordatorios/formato-2.webp', alt: '' }), crear('strong', { textContent: 'Recordatorio' }), crear('span', { textContent: `Desde ${euros(datos.recordatorios)} por unidad` }));
+    li.append(a);
+    return li;
+  })()] : []));
+  encajar($('piezas-disenables'));
+  $('piezas-disenables').querySelectorAll('a').forEach(repartir);
+}
+
+function abrir() {
+  pieza = datos.configuradores.find((p) => p.id === location.hash.slice(1));
+  $('indice').hidden = Boolean(pieza);
+  $('taller').hidden = !pieza;
+  // Los dibujos comparten tramas y sombras: no puede quedar uno oculto delante de otro.
+  $('piezas-disenables').replaceChildren();
+  $('lienzo').replaceChildren();
+  if (!pieza) return indice();
+  document.title = pieza.boton;
+  $('titulo').textContent = pieza.boton;
+  $('descripcion').textContent = pieza.descripcion;
+  motivoElegido = false;
+  montar();
+  pintar();
+  scrollTo(0, 0);
+}
+
+$('copiar').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('resumen').value);
+    $('copiar').textContent = 'Pedido copiado';
+  } catch {
+    $('resumen').focus();
+    $('resumen').select();
+    $('copiar').textContent = 'Selecciónalo abajo y cópialo';
+  }
+});
+f.addEventListener('input', (e) => { if (e.target.closest('#g-motivo')) motivoElegido = true; pintar(); });
+f.addEventListener('submit', (e) => e.preventDefault());
+$('otra').addEventListener('click', (e) => { e.preventDefault(); location.hash = ''; });
+addEventListener('hashchange', abrir);
+
+datos = window.CONFIGURADORES ?? await fetch('configuradores.json', { cache: 'no-cache' }).then((r) => r.json());
+abrir();
+const repintar = () => (pieza ? pintar() : indice());
+document.fonts.addEventListener('loadingdone', repintar);
+document.fonts.ready.then(repintar);

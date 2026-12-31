@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diseña tu pieza: {{nombre}}</title>
+<meta name="description" content="Elige modelo, letra y colores, y mira cómo queda tu pieza bordada antes de encargarla.">
+<link rel="icon" href="icono.png">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="recordatorios.css">
+<link rel="stylesheet" href="disenar.css">
+</head>
+<body>
+<header class="cabecera-recordatorios">
+  <a href="./" id="volver"><img src="logo.webp" alt="{{nombre}}: volver al catálogo"></a>
+  <div>
+    <h1 id="titulo">Diseña tu pieza</h1>
+    <p id="descripcion">Elige qué te gustaría encargar.</p>
+  </div>
+</header>
+
+<main id="indice"><ul id="piezas-disenables" class="indice"></ul></main>
+
+<main class="taller" id="taller" hidden>
+  <section class="muestra" aria-label="Vista previa">
+    <div id="lienzo"></div>
+    <div id="ampliacion"></div>
+    <p class="nota">Vista orientativa. Cada pieza se borda a mano y los tonos pueden variar.</p>
+  </section>
+  <form id="opciones" class="opciones" novalidate>
+    <div id="campos" class="opciones"></div>
+    <section class="pedido" aria-labelledby="t-pedido">
+      <h2 id="t-pedido">Tu pedido</h2>
+      <p id="total" role="status"></p>
+      <p id="condiciones" class="nota"></p>
+      <p id="falta" class="nota" hidden></p>
+      <ol>
+        <li><button type="button" class="boton" id="copiar">Copiar pedido</button></li>
+        <li><a class="boton claro" href="https://ig.me/m/{{cuenta}}" target="_blank" rel="noopener">Abrir el chat de Instagram</a> y pegarlo</li>
+      </ol>
+      <label for="resumen">Esto es lo que se copia</label>
+      <textarea id="resumen" readonly rows="13"></textarea>
+      <p class="nota">Lo que escribes se queda en tu dispositivo hasta que tú lo envías.</p>
+      <p><a href="disenar.html" id="otra">Diseñar otra pieza</a></p>
+    </section>
+  </form>
+</main>
+<script src="disenar.js" type="module"></script>
+</body>
+</html>

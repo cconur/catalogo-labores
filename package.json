@@ -13,6 +13,16 @@
   },
   "dependencies": {
     "@fontsource/bellota-text": "^5.3.1",
+    "@fontsource/charm": "^6.0.2",
+    "@fontsource/charmonman": "^6.0.2",
+    "@fontsource/kalam": "^6.0.0",
+    "@fontsource/licorice": "^6.0.2",
+    "@fontsource/ms-madi": "^6.0.2",
+    "@fontsource/mynerve": "^6.0.1",
+    "@fontsource/oooh-baby": "^6.0.2",
+    "@fontsource/over-the-rainbow": "^6.0.0",
+    "@fontsource/questrial": "^6.0.2",
+    "@fontsource/sacramento": "^6.0.0",
     "@huggingface/transformers": "^4.3.2",
     "sharp": "^0.35.6"
   }

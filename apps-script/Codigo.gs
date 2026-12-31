@@ -15,7 +15,8 @@ const TITULOS = [
 ];
 const COL_AUTO = 5;    // categoria_auto..huella
 const COL_ORIGEN = 9;  // texto..imagenes
-const GRAPH = 'https://graph.instagram.com';
+const GRAPH_IG = 'https://graph.instagram.com';
+const GRAPH_FB = 'https://graph.facebook.com';
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Catálogo')
@@ -31,11 +32,12 @@ function configurar() {
   const props = PropertiesService.getScriptProperties();
   const datos = [
     ['IG_TOKEN', 'Token de Instagram'],
+    ['IG_USER_ID', 'Identificador numérico de la cuenta de Instagram'],
     ['GITHUB_REPO', 'Repositorio de GitHub (usuario/repositorio)'],
     ['GITHUB_TOKEN', 'Token de GitHub'],
   ];
   for (const [nombre, etiqueta] of datos) {
-    const r = ui.prompt(etiqueta, props.getProperty(nombre) ? 'Ya hay uno guardado. Déjalo vacío para conservarlo.' : 'Pégalo aquí.', ui.ButtonSet.OK_CANCEL);
+    const r = ui.prompt(etiqueta, props.getProperty(nombre) ? 'Ya hay uno guardado. Déjalo vacío para conservarlo.' : nombre === 'IG_USER_ID' ? 'Si no lo sabes, déjalo vacío.' : 'Pégalo aquí.', ui.ButtonSet.OK_CANCEL);
     if (r.getSelectedButton() !== ui.Button.OK) return;
     const valor = r.getResponseText().trim();
     if (valor) {
@@ -117,16 +119,43 @@ function pedir_(url) {
   return JSON.parse(cuerpo);
 }
 
-/** El token dura 60 días; se renueva cada semana. */
+/** Los tokens antiguos (IG...) son de Instagram; los del porfolio empresarial (EAA...), de Facebook. */
+function esTokenInstagram_(token) {
+  return /^IG/.test(token);
+}
+
+/** Solo caducan los tokens de Instagram (60 días); se renuevan cada semana. */
 function renovarToken_() {
   const props = PropertiesService.getScriptProperties();
+  const token = props.getProperty('IG_TOKEN') || '';
+  if (!esTokenInstagram_(token)) return;
   if (Date.now() - Number(props.getProperty('IG_TOKEN_FECHA') || 0) < 7 * 864e5) return;
   try {
-    const r = pedir_(GRAPH + '/refresh_access_token?grant_type=ig_refresh_token&access_token=' + encodeURIComponent(props.getProperty('IG_TOKEN')));
+    const r = pedir_(GRAPH_IG + '/refresh_access_token?grant_type=ig_refresh_token&access_token=' + encodeURIComponent(token));
     props.setProperties({ IG_TOKEN: r.access_token, IG_TOKEN_FECHA: String(Date.now()) });
   } catch (err) {
     console.warn('No se pudo renovar el token: ' + err.message);
   }
+}
+
+/** Dirección de la cuenta de Instagram. Con el token del porfolio hay que averiguar su identificador. */
+function cuenta_(token) {
+  if (esTokenInstagram_(token)) return GRAPH_IG + '/me';
+  const props = PropertiesService.getScriptProperties();
+  const guardado = props.getProperty('IG_USER_ID');
+  if (guardado) return GRAPH_FB + '/' + guardado;
+
+  const t = encodeURIComponent(token);
+  const datos = pedir_(GRAPH_FB + '/debug_token?input_token=' + t + '&access_token=' + t).data || {};
+  const ids = [];
+  (datos.granular_scopes || []).forEach(p => {
+    if (p.scope === 'instagram_basic') (p.target_ids || []).forEach(id => ids.push(String(id)));
+  });
+  if (ids.length !== 1) {
+    throw new Error('No puedo averiguar qué cuenta de Instagram leer. Usa Catálogo > Configurar y escribe su identificador numérico.');
+  }
+  props.setProperty('IG_USER_ID', ids[0]);
+  return GRAPH_FB + '/' + ids[0];
 }
 
 /** Lee todas las páginas. Si una falla, lanza error y no se marca nada como borrado. */
@@ -134,7 +163,7 @@ function leerInstagram_() {
   const token = PropertiesService.getScriptProperties().getProperty('IG_TOKEN');
   if (!token) throw new Error('Falta el token de Instagram. Usa Catálogo > Configurar.');
   const campos = 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{id,media_type,media_url,thumbnail_url}';
-  let url = GRAPH + '/me/media?limit=50&fields=' + encodeURIComponent(campos) + '&access_token=' + encodeURIComponent(token);
+  let url = cuenta_(token) + '/media?limit=50&fields=' + encodeURIComponent(campos) + '&access_token=' + encodeURIComponent(token);
   const todo = [];
   while (url) {
     const pagina = pedir_(url);

@@ -1,0 +1,204 @@
+{
+  "configuradores": [
+    {
+      "id": "rosario",
+      "categoria": "Rosarios",
+      "titulo": "Rosario",
+      "boton": "Diseña tu rosario",
+      "envio": 6,
+      "dibujo": "cinta",
+      "descripcion": "Diseñado y bordado a mano con hilos DMC sobre cinta de lino rústico, con un ancho efectivo de 3,5 cm. Incluye bolsita de tela con una cruz bordada a mano.",
+      "letras": [
+        "redonda",
+        "fina",
+        "sacramento"
+      ],
+      "colores": [
+        "tela",
+        "texto",
+        "motivo"
+      ],
+      "modelos": [
+        {"id": "solo", "nombre": "Solo rosario", "precio": 35, "campos": []},
+        {"id": "nombre", "nombre": "Rosario con nombre", "precio": 40, "campos": ["nombre"]},
+        {"id": "fecha", "nombre": "Rosario con fecha", "precio": 40, "campos": ["fecha"]},
+        {"id": "nombre-fecha", "nombre": "Rosario con nombre y fecha", "precio": 45, "campos": ["nombre", "fecha"]},
+        {"id": "frase", "nombre": "Rosario con detalle floral y frase corta", "precio": 55, "campos": ["frase"], "flores": true, "maximo": 35}
+      ]
+    },
+    {
+      "id": "cinta-de-ramo",
+      "categoria": "Cintas de ramo",
+      "titulo": "Cinta de ramo",
+      "boton": "Diseña tu cinta de ramo",
+      "envio": 6,
+      "dibujo": "cinta",
+      "descripcion": "Bordada a mano con hilos DMC sobre cinta de lino rústico de 3,5 × 90 cm aproximadamente. Incluye una bolsita para las arras con las iniciales bordadas y cinta de terciopelo.",
+      "letras": [
+        "redonda",
+        "benilla",
+        "sacramento",
+        "charmonman",
+        "mano",
+        "firma",
+        "fina"
+      ],
+      "colores": [
+        "tela",
+        "texto",
+        "motivo",
+        "terciopelo"
+      ],
+      "modelos": [
+        {"id": "rosario", "nombre": "Con rosario, frase, iniciales y fecha", "precio": 80, "campos": ["frase", "iniciales", "fecha"], "patron": "rosario", "maximo": 35},
+        {"id": "flores", "nombre": "Con detalles florales, frase, iniciales y fecha", "precio": 80, "campos": ["frase", "iniciales", "fecha"], "patron": "flores", "maximo": 35},
+        {"id": "personalizada", "nombre": "Totalmente personalizada", "precio": 90, "campos": ["frase", "iniciales", "fecha", "idea"], "patron": "flores", "desde": true, "maximo": 35, "nota": "Una vez cerrado el pedido, recibirás el proyecto para validarlo antes de bordarlo."}
+      ]
+    },
+    {
+      "id": "virgencita",
+      "categoria": "Virgencitas",
+      "titulo": "Virgencita",
+      "boton": "Diseña tu virgencita",
+      "envio": 8,
+      "dibujo": "virgen",
+      "descripcion": "Bordada a mano con hilos DMC sobre un bastidor de 19 × 15 cm.",
+      "letras": [
+        "redonda",
+        "mano",
+        "sacramento"
+      ],
+      "colores": [
+        "texto",
+        "manto",
+        "flores"
+      ],
+      "modelos": [
+        {"id": "nina-manto", "nombre": "Virgen Niña con nombre y flores en el manto", "precio": 65, "campos": ["nombre"], "virgen": "nina", "manto": true},
+        {"id": "nina-aro", "nombre": "Virgen Niña con aro de flores", "precio": 70, "campos": [], "virgen": "nina", "aro": true},
+        {"id": "nina-todo", "nombre": "Virgen Niña con flores en el manto y aro de flores", "precio": 75, "campos": ["nombre"], "opcionales": ["nombre"], "virgen": "nina", "manto": true, "aro": true},
+        {"id": "nino", "nombre": "Virgen con Niño, sin nombre", "precio": 80, "campos": [], "virgen": "nino"},
+        {"id": "nino-nombre", "nombre": "Virgen con Niño, con nombre", "precio": 85, "campos": ["nombre"], "virgen": "nino"},
+        {"id": "esperanza", "nombre": "Virgen de la Esperanza", "precio": 60, "campos": [], "virgen": "esperanza"}
+      ]
+    },
+    {
+      "id": "panuelo-padrinos",
+      "categoria": "Pañuelos",
+      "titulo": "Pañuelo para padrinos",
+      "boton": "Diseña un pañuelo para padrinos",
+      "envio": 6,
+      "dibujo": "panuelo",
+      "descripcion": "Pañuelo Guash de algodón 100 %, fabricado en España y bordado a mano con hilos DMC. Tamaños según existencias. Incluye bolsita de lino de 15 × 20 cm.",
+      "letras": [
+        "fina",
+        "sacramento",
+        "benilla"
+      ],
+      "colores": [
+        "texto"
+      ],
+      "opciones": [
+        {
+          "id": "tamano",
+          "titulo": "Tamaño",
+          "valores": [
+            {
+              "nombre": "43 × 43 cm"
+            },
+            {
+              "nombre": "34 × 34 cm"
+            }
+          ]
+        },
+        {
+          "id": "bolsita",
+          "titulo": "Bordado en la bolsita",
+          "valores": [
+            {
+              "nombre": "Sin bordar"
+            },
+            {
+              "nombre": "Padrino",
+              "precio": 6
+            },
+            {
+              "nombre": "Madrina",
+              "precio": 6
+            }
+          ]
+        }
+      ],
+      "modelos": [
+        {"id": "bautizo", "nombre": "Bautizo, con la frase de los padrinos", "precio": 50, "campos": ["nombre", "fecha"], "fija": "Guiarás mi fe, cuidarás mi corazón y caminaré siempre a tu lado", "nota": "Una vez cerrado el pedido, recibirás el proyecto para validarlo antes de bordarlo."},
+        {"id": "bautizo-frase", "nombre": "Bautizo, con tu propia frase", "precio": 50, "campos": ["frase", "nombre", "fecha"], "maximo": 65, "nota": "Una vez cerrado el pedido, recibirás el proyecto para validarlo antes de bordarlo."},
+        {"id": "boda", "nombre": "Boda, con la frase de los padrinos", "precio": 50, "campos": ["nombre", "fecha"], "opcionales": ["nombre"], "fija": "De todos nuestros paseos, el de hoy será el más especial\nTe quiero\nPapá", "nota": "Una vez cerrado el pedido, recibirás el proyecto para validarlo antes de bordarlo."},
+        {"id": "boda-frase", "nombre": "Boda, con tu propia frase", "precio": 50, "campos": ["frase", "nombre", "fecha"], "maximo": 65, "nota": "Una vez cerrado el pedido, recibirás el proyecto para validarlo antes de bordarlo."}
+      ]
+    },
+    {
+      "id": "panuelo-bautismal",
+      "categoria": "Pañuelos",
+      "titulo": "Pañuelo bautismal",
+      "boton": "Diseña un pañuelo bautismal",
+      "envio": 6,
+      "dibujo": "panuelo",
+      "encaje": true,
+      "descripcion": "Piezas artesanales y únicas, con encajes hechos a mano, bordadas con hilos DMC. El encaje y el tamaño dependen de la disponibilidad.",
+      "letras": [
+        "chancery",
+        "fina"
+      ],
+      "colores": [
+        "texto",
+        "flores"
+      ],
+      "modelos": [
+        {"id": "nombre", "nombre": "«Mi bautizo», detalle floral, nombre y fecha", "precio": 45, "campos": ["nombre", "fecha"], "fija": "Mi bautizo", "flores": true},
+        {"id": "inicial", "nombre": "«Mi bautizo», inicial y detalles florales", "precio": 45, "campos": ["inicial"], "fija": "Mi bautizo", "flores": true, "nota": "Una vez cerrado el pedido, recibirás el proyecto para validarlo antes de bordarlo."},
+        {"id": "frase", "nombre": "Con tu propia frase", "precio": 45, "campos": ["frase", "nombre", "fecha"], "opcionales": ["nombre", "fecha"], "desde": true, "maximo": 65, "nota": "Una vez cerrado el pedido, recibirás el proyecto para validarlo antes de bordarlo."}
+      ]
+    },
+    {
+      "id": "porta-alianzas",
+      "categoria": "Encargos especiales",
+      "etiqueta": "Porta anillos",
+      "titulo": "Bastidor porta alianzas",
+      "boton": "Diseña tu porta alianzas",
+      "envio": 6,
+      "dibujo": "alianzas",
+      "descripcion": "Bordado a mano con hilos DMC, con detalles florales y un lazo de terciopelo para anudar las alianzas. Viene guardado en una bolsita de tela con las iniciales bordadas a mano en color a juego con la cinta de terciopelo.",
+      "letras": [
+        "redonda",
+        "mano",
+        "sacramento",
+        "charmonman",
+        "lovely",
+        "firma",
+        "fina"
+      ],
+      "colores": [
+        "texto",
+        "flores",
+        "terciopelo"
+      ],
+      "opciones": [
+        {
+          "id": "forma",
+          "titulo": "Bastidor",
+          "valores": [
+            {
+              "nombre": "Ovalado, 19 × 15 cm"
+            },
+            {
+              "nombre": "Redondo, 17 cm"
+            }
+          ]
+        }
+      ],
+      "modelos": [
+        {"id": "personalizado", "nombre": "Detalles florales, nombres y fecha", "precio": 90, "campos": ["novios", "fecha", "idea"], "desde": true, "nota": "Una vez cerrado el pedido, recibirás el proyecto para validarlo antes de bordarlo."}
+      ]
+    }
+  ]
+}

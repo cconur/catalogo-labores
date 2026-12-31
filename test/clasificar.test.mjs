@@ -100,3 +100,18 @@ test('huella y texto limpio', () => {
   assert.notEqual(huella({ texto: 'a' }, config), huella({ texto: 'b' }, config));
   assert.deepEqual(limpiarTexto('Pañuelo de María\nBordado\n\n#a #ñandú'), { texto: 'Pañuelo de María\nBordado', titulo: 'Pañuelo de María' });
 });
+test('configuradores: precios, campos y categorías válidos', () => {
+  const { configuradores } = JSON.parse(readFileSync('configuradores.json', 'utf8'));
+  const categorias = new Map(config.categorias.map((c) => [c.nombre, Object.keys(c.etiquetas ?? {})]));
+  const campos = ['frase', 'nombre', 'novios', 'iniciales', 'inicial', 'fecha', 'idea'];
+  for (const c of configuradores) {
+    assert.ok(categorias.has(c.categoria), c.id);
+    if (c.etiqueta) assert.ok(categorias.get(c.categoria).includes(c.etiqueta), c.id);
+    assert.ok(c.envio > 0 && c.letras.length && c.modelos.length, c.id);
+    for (const m of c.modelos) {
+      assert.ok(m.precio > 0, m.id);
+      assert.ok(m.campos.every((x) => campos.includes(x)), m.id);
+      if (m.campos.includes('frase')) assert.ok(m.maximo > 0, m.id);
+    }
+  }
+});
