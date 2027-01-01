@@ -42,19 +42,29 @@ const lazoEncaje = (x, y) => `<g transform="translate(${x} ${y})"><g fill="#f1e9
 const DEFS = '<defs><pattern id="trama" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 1.5H6M0 4.5H6" stroke="#fff" stroke-opacity=".4"/><path d="M1.5 0V6M4.5 0V6" stroke="#5b5546" stroke-opacity=".1"/></pattern><linearGradient id="madera" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9683a"/><stop offset=".5" stop-color="#7d4522"/><stop offset="1" stop-color="#9a5b30"/></linearGradient><pattern id="encaje" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#fdfcf8"/><path d="M12 3a5 5 0 0 1 0 9 5 5 0 0 1 0-9M3 12a5 5 0 0 1 9 0 5 5 0 0 1-9 0" fill="none"/><g fill="#b9ac94" fill-opacity=".62"><circle cx="6" cy="6" r="3.2"/><circle cx="18" cy="6" r="3.2"/><circle cx="6" cy="18" r="3.2"/><circle cx="18" cy="18" r="3.2"/><circle cx="12" cy="12" r="1.7"/><circle cx="0" cy="0" r="1.7"/><circle cx="24" cy="0" r="1.7"/><circle cx="0" cy="24" r="1.7"/><circle cx="24" cy="24" r="1.7"/></g></pattern><filter id="sombra" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#27304f" flood-opacity=".28"/></filter></defs>';
 const svg = (w, h, dentro) => `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vista previa del diseño">${DEFS}${dentro}</svg>`;
 
-function flecos(x, y1, y2, lado, c) {
-  let d = '';
-  for (let y = y1; y < y2; y += 5) d += `M${x} ${y}l${lado * (5 + azar() * 9)} ${azar() * 7 - 3}`;
-  return `<path d="${d}" stroke="${c}" stroke-width="1.7" fill="none"/>`;
+/** Hilos sueltos a lo largo de un borde, de (x1, y1) a (x2, y2). */
+function flecos(x1, y1, x2, y2, lado, c) {
+  let t = '';
+  const n = Math.round(Math.hypot(x2 - x1, y2 - y1) / 5);
+  for (let i = 0; i <= n; i++) t += `M${x1 + ((x2 - x1) * i) / n} ${y1 + ((y2 - y1) * i) / n}l${lado * (5 + azar() * 9)} ${azar() * 7 - 3}`;
+  return `<path d="${t}" stroke="${c}" stroke-width="1.7" fill="none"/>`;
 }
 
 function cinta(d) {
   semilla = 7;
   const { tela, motivo } = d.c;
   const rosario = d.pieza.id === 'rosario' || d.modelo.patron === 'rosario';
-  const [A, B] = [175, 345];
-  const tira = (x) => `<rect x="${x - 58}" y="118" width="116" height="862" fill="${tela}"/>${flecos(x - 57, 120, 980, -1, tela)}${flecos(x + 57, 120, 980, 1, tela)}<rect x="${x - 58}" y="118" width="116" height="862" fill="url(#trama)"/>`;
-  let s = `<g filter="url(#sombra)"><path d="M${A - 58} 120L215 22 305 62 ${A + 58} 120Z" fill="${tela}"/><path d="M${B + 58} 120L305 22 215 62 ${B - 58} 120Z" fill="${tela}"/><path d="M${B + 58} 120L305 22 215 62 ${B - 58} 120Z" fill="#27304f" opacity=".08"/>${tira(A)}${tira(B)}</g>`;
+  const [A, B] = [186, 334];
+  // Una sola cinta doblada: los hombros suben en diagonal hasta el pico y por dentro se ve el revés.
+  const izquierda = 'M128 980V176Q129 166 137 157L248 24Q254 16 259 20Q262 26 259 40L244 150V980Z';
+  const derecha = 'M392 980V176Q391 166 383 157L274 22Q267 13 260 19Q257 26 261 40L276 150V980Z';
+  const cara = (t) => `<path d="${t}" fill="${tela}"/><path d="${t}" fill="url(#trama)"/>`;
+  let s = `<defs><linearGradient id="dobla-i" gradientUnits="userSpaceOnUse" x1="180" y1="82" x2="222" y2="118"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#3a3226" stop-opacity=".07"/><stop offset="1" stop-color="#3a3226" stop-opacity="0"/></linearGradient><linearGradient id="dobla-d" gradientUnits="userSpaceOnUse" x1="342" y1="82" x2="296" y2="122"><stop offset="0" stop-color="#3a3226" stop-opacity=".16"/><stop offset=".5" stop-color="#3a3226" stop-opacity=".07"/><stop offset="1" stop-color="#3a3226" stop-opacity="0"/></linearGradient><linearGradient id="reves" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3226" stop-opacity=".5"/><stop offset="1" stop-color="#3a3226" stop-opacity=".2"/></linearGradient></defs>
+    <g filter="url(#sombra)"><path d="M259 22L238 168Q260 180 282 168L261 22Z" fill="${tela}"/><path d="M259 22L238 168Q260 180 282 168L261 22Z" fill="url(#reves)"/>
+    ${flecos(276, 980, 276, 150, -1, tela)}${flecos(276, 150, 262, 48, -0.6, tela)}${flecos(392, 980, 392, 178, 1, tela)}${cara(derecha)}<path d="M392 260V176Q391 166 383 157L274 22Q267 13 260 19L276 150V260Z" fill="url(#dobla-d)"/>
+    ${flecos(128, 980, 128, 178, -1, tela)}${flecos(244, 980, 244, 150, 1, tela)}${flecos(244, 150, 258, 48, 0.6, tela)}${cara(izquierda)}<path d="M128 260V176Q129 166 137 157L248 24Q254 16 259 20L244 150V260Z" fill="url(#dobla-i)"/></g>`;
+  // El bordado sigue el pliegue hasta el pico.
+  const pliegue = (x) => [[0, 182], [3, 165], [9, 148], [18, 132], [29, 117], [40, 102], [51, 87], [61, 72]].map(([k, y]) => [x + (x === A ? k : -k), y]);
   const lineas = d.lineas;
   const inicio = rosario ? (lineas.length > 1 ? 470 : 600) : lineas.length > 1 ? 440 : 560;
   if (rosario) {
@@ -63,12 +73,15 @@ function cinta(d) {
       for (; y < hasta; y += 17, n++) r += n % 13 === 11 ? flor(x, y, 6, '#c77f86') : n % 13 === 12 ? flor(x, y + 3, 5, '#efe3c4', '#c9962f') : nudo(x, y, 4.2, motivo);
       return r;
     };
-    s += cuentas(A, 140, lineas.length ? inicio - 40 : 950) + cuentas(B, 140, 690) + corazon(B, 742) + flor(B, 784, 6, '#c77f86') + flor(B, 804, 5, '#efe3c4', '#c9962f') + [826, 842, 858].map((y) => nudo(B, y, 4.2, motivo)).join('') + flor(B, 878, 6, '#c77f86') + cruz(B, 925, 1);
+    s += [A, B].map((x) => pliegue(x).map(([a, b]) => nudo(a, b, 4.2, motivo)).join('')).join('');
+    s += cuentas(A, 199, lineas.length ? inicio - 40 : 950) + cuentas(B, 199, 700) + corazon(B, 742) + flor(B, 784, 6, '#c77f86') + flor(B, 804, 5, '#efe3c4', '#c9962f') + [826, 842, 858].map((y) => nudo(B, y, 4.2, motivo)).join('') + flor(B, 878, 6, '#c77f86') + cruz(B, 925, 1);
     if (d.modelo.flores) s += ramillete(A, inicio - 16, 1.05, '#c77f86');
   } else {
     for (const [x, hasta, k] of [[A, inicio - 40, 0], [B, 950, 1]]) {
+      const l = x === A ? 1 : -1;
+      s += rama(x + 24 * l, 134, 38 * l) + nudo(x + 50 * l, 88, 3.6, '#c9962f') + nudo(x + 2 * l, 176, 3.6, '#c9962f');
       let i = k;
-      for (let y = 165; y < hasta; y += 74, i++) {
+      for (let y = 215; y < hasta; y += 74, i++) {
         const lado = i % 2 ? 14 : -14;
         s += i % 2 ? rama(x + lado, y, 22) : `<g>${hilo(`M${x + lado} ${y}q${-lado} 14 ${-lado * 1.4} 30`, '#74804a', 3)}${hoja(x + lado * 0.2, y + 18, 14, lado > 0 ? 20 : 160)}${flor(x + lado, y, 9, motivo)}</g>`;
         s += nudo(x - lado, y + 38, 3.6, '#c9962f');
