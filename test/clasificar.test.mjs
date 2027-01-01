@@ -31,6 +31,10 @@ test('rosarios para testigos y hashtag #virgencita', () => {
 test('recordatorio con virgencita = recordatorio', () => {
   assert.deepEqual(texto('Recordatorios de bautizo con virgencita'), ['Recordatorios']);
 });
+test('nombrar al niño Jesús no convierte la pieza en virgencita', () => {
+  assert.equal(texto('Jesusito de mi vida, eres niño como yo 🤎 niño Jesús #navidad #niño #bautizo'), null);
+  assert.deepEqual(texto('Rosario con el niño Jesús para su bautizo'), ['Rosarios']);
+});
 test('foto de conjunto y combinaciones reales', () => {
   assert.deepEqual(texto('Rosarios, cintas de ramo, pañuelos y virgencitas'), ['Virgencitas', 'Rosarios', 'Cintas de ramo', 'Pañuelos']);
   assert.deepEqual(texto('Conjunto de pañuelo y rosario de bautizo'), ['Rosarios', 'Pañuelos']);
