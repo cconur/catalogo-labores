@@ -91,6 +91,11 @@ export function clasificarVision(puntos, caption, minimo) {
     return { categorias: [REVISAR], motivo: `imagen: ¿Rosarios o Cintas de ramo? (${pct})` };
   }
   if (valor < minimo) return { categorias: [REVISAR], motivo: `imagen: ¿${nombre}? (${pct})` };
+  // Un Niño Jesús solo no es una virgencita: si el texto lo nombra y no habla de la Virgen, decide una persona.
+  const cuerpo = texto.replace(/#[\p{L}\p{N}_]+/gu, ' ');
+  if (nombre === VIRGENCITAS && contiene(cuerpo, ['niño jesús', 'divino niño', 'jesusito']) && !contiene(cuerpo, ['virgen', 'virgencita', 'maría'])) {
+    return { categorias: [REVISAR], motivo: `imagen: ¿Encargos especiales (Niño Jesús) o Virgencitas? (${pct})` };
+  }
   return { categorias: [nombre], motivo: `imagen ${pct}` };
 }
 
