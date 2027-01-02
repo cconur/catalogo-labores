@@ -101,6 +101,7 @@
         "texto"
       ],
       "opciones": [
+        { "id": "posicion", "titulo": "Posición del bordado", "valores": [{ "nombre": "Centrado, en horizontal" }, { "nombre": "En la esquina, en oblicuo" }] },
         {
           "id": "tamano",
           "titulo": "Tamaño",
@@ -132,8 +133,8 @@
         }
       ],
       "modelos": [
-        {"id": "bautizo", "nombre": "Bautizo, con la frase de los padrinos", "precio": 50, "campos": ["nombre", "fecha"], "fija": "Guiarás mi fe, cuidarás mi corazón y caminaré siempre a tu lado", "nota": "Una vez cerrado el pedido, recibirás el proyecto para validarlo antes de bordarlo."},
-        {"id": "bautizo-frase", "nombre": "Bautizo, con tu propia frase", "precio": 50, "campos": ["frase", "nombre", "fecha"], "maximo": 65, "nota": "Una vez cerrado el pedido, recibirás el proyecto para validarlo antes de bordarlo."},
+        {"id": "bautizo", "nombre": "Bautizo, con la frase de los padrinos", "precio": 50, "campos": ["nombre", "fecha"], "fija": "Guiarás mi Fe, cuidarás mi corazón y caminaré siempre a tu lado", "nota": "Una vez cerrado el pedido, recibirás el proyecto para validarlo antes de bordarlo.", "opcionales": ["fecha"], "cruz": true},
+        {"id": "bautizo-frase", "nombre": "Bautizo, con tu propia frase", "precio": 50, "campos": ["frase", "nombre", "fecha"], "maximo": 65, "nota": "Una vez cerrado el pedido, recibirás el proyecto para validarlo antes de bordarlo.", "opcionales": ["fecha"], "cruz": true},
         {"id": "boda", "nombre": "Boda, con la frase de los padrinos", "precio": 50, "campos": ["nombre", "fecha"], "opcionales": ["nombre"], "fija": "De todos nuestros paseos, el de hoy será el más especial\nTe quiero\nPapá", "nota": "Una vez cerrado el pedido, recibirás el proyecto para validarlo antes de bordarlo."},
         {"id": "boda-frase", "nombre": "Boda, con tu propia frase", "precio": 50, "campos": ["frase", "nombre", "fecha"], "maximo": 65, "nota": "Una vez cerrado el pedido, recibirás el proyecto para validarlo antes de bordarlo."}
       ]
@@ -154,6 +155,9 @@
       "colores": [
         "texto",
         "flores"
+      ],
+      "opciones": [
+        { "id": "posicion", "titulo": "Posición del bordado", "valores": [{ "nombre": "Centrado, en horizontal" }, { "nombre": "En la esquina, en oblicuo" }] }
       ],
       "modelos": [
         {"id": "nombre", "nombre": "«Mi bautizo», detalle floral, nombre y fecha", "precio": 45, "campos": ["nombre", "fecha"], "fija": "Mi bautizo", "flores": true},
