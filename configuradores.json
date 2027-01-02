@@ -16,7 +16,8 @@
       "colores": [
         "tela",
         "texto",
-        "motivo"
+        "motivo",
+        "padrenuestro"
       ],
       "modelos": [
         {"id": "solo", "nombre": "Solo rosario", "precio": 35, "campos": []},
@@ -47,6 +48,7 @@
         "tela",
         "texto",
         "motivo",
+        "padrenuestro",
         "terciopelo"
       ],
       "modelos": [
