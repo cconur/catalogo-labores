@@ -184,6 +184,20 @@ function racimo(x, y, R, c) {
   return `<circle cx="${x}" cy="${y}" r="${fuera}" fill="${mezclar(c, '#1c0d10', 0.4)}"/>${puntos.map(([a, b]) => nudoFrances(a + azar() * 5 - 2.5, b + azar() * 5 - 2.5, k, c)).join('')}`;
 }
 
+/** El mismo cordón a partir de un trazo SVG. */
+const cordonDe = (d, c, w) => d.match(/M[^M]+/g).map((t) => {
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', t);
+  const n = Math.max(2, Math.round(p.getTotalLength() / 10));
+  return cordon(Array.from({ length: n + 1 }, (_, i) => { const q = p.getPointAtLength((p.getTotalLength() * i) / n); return [q.x, q.y]; }).flat(), c, w);
+}).join('');
+/** Flor de pétalos largos en punto de margarita. */
+const florPetalos = (x, y, r, c, n = 9) => `<g transform="translate(${x} ${y})">${Array.from({ length: n }, (_, i) => `<g transform="rotate(${(i * 360) / n + 12})"><ellipse cx="${r * 0.6}" rx="${r * 0.42}" ry="${r * 0.23}" fill="${mezclar(c, i % 3 ? '#ffffff' : '#22304a', i % 3 ? 0.16 : 0.08)}" stroke="${mezclar(c, '#22304a', 0.4)}" stroke-width="${r * 0.06}"/><path d="M${r * 0.3} 0H${r * 0.9}" stroke="#fff" stroke-opacity=".5" stroke-width="${r * 0.08}"/></g>`).join('')}<circle r="${r * 0.17}" fill="#c9a24a"/></g>`;
+/** Ramita del aro: dos flores y dos hojas. Centro, giro y si va en espejo. */
+const ramita = ([x, y, g, espejo], c) => `<g transform="translate(${x} ${y}) rotate(${g}) scale(1 ${espejo ? -1 : 1})"><g fill="none" stroke="#77702a" stroke-linecap="round"><path d="M-38 2Q-12-14 28-3" stroke-width="2.8"/><path d="M-17-5Q-2-1 8 9" stroke-width="2.2"/></g>${hoja(-15, -6, 22, -50, '#77702a')}${hoja(-30, 0, 17, 24, '#8d8a3c')}${florPetalos(37, 1, 16, c)}${florPetalos(10, 11, 12.5, c, 8)}</g>`;
+// Aro de flores: las siete ramitas que rodean a la Virgen Niña, en las medidas del esquema.
+const ARO = [[412, 246, 0], [235, 359, -61, 1], [604, 350, 61, 1], [186, 575, -91], [657, 570, 91], [241, 783, -129, 1], [617, 765, 128, 1]];
+
 /** Virgen con Niño, calcada de la pieza real (coordenadas de la foto, 1200 × 1500). */
 const VIRGEN_NINO = {
   manto: [[520, 200, 560, 165, 610, 145, 660, 138, 715, 150, 770, 180, 815, 222, 845, 270, 868, 312], [584, 425, 592, 470, 598, 510, 594, 560, 585, 605, 570, 632, 573, 658], [908, 535, 905, 590, 915, 670, 925, 780, 935, 880, 945, 950, 960, 1040, 976, 1115],
@@ -221,11 +235,14 @@ function virgen(d) {
   const piel = '#c98a78';
   let s;
   if (m.virgen === 'nina') {
-    const aro = Array.from({ length: m.aro ? 17 : 24 }, (_, i, ) => polar(275, 238, 139, 143, 153 + (i * 264) / (m.aro ? 16 : 23)));
-    s = `<g transform="translate(97 95) scale(.58)">${m.aro ? aro.map(([x, y], i) => flor(x, y, i % 2 ? 12 : 15, flores) + (i % 3 === 1 ? hoja(x, y, 30, 153 + (i * 264) / 16 + 40) : '')).join('') : aro.map(([x, y]) => nudo(x, y, 9.5, '#b98322')).join('')}
-      ${hilo('M382 246C392 184 340 137 282 138C214 139 166 184 168 246C168 280 172 304 177 326', manto, 9)}${hilo('M382 246C312 232 262 272 233 330C208 382 186 440 184 540C206 586 236 610 273 610C322 609 354 580 352 536C351 512 345 492 337 474L298 471C272 446 248 402 236 350', manto, 9)}
-      ${hilo('M382 246C378 284 350 314 314 325L306 333L309 342L301 351C280 368 246 360 233 345M205 398Q223 418 243 399M337 474C336 440 331 408 317 391C308 388 306 402 306 420C305 432 306 444 310 456C304 448 300 441 295 440C292 452 301 462 304 472', piel, 8)}${hilo('M298 309Q302 320 313 316', '#3b3b40', 4)}
-      ${m.manto ? `${hoja(250, 505, 34, 200)}${hoja(262, 560, 34, 18)}${hoja(232, 540, 28, 120)}${flor(262, 520, 15, flores)}${flor(228, 505, 10, flores)}${flor(300, 565, 11, flores)}${flor(245, 562, 9, flores)}${flor(330, 200, 10, flores)}${flor(348, 214, 8, flores)}` : ''}</g>`;
+    // La Virgen y su corona de nudos son siempre las mismas; los modelos añaden flores en el manto y el aro alrededor.
+    semilla = 5;
+    const corona = Array.from({ length: 37 }, (_, i) => polar(275, 238, 137, 138, 143.4 + (i * 286) / 36));
+    const hojaManto = (x, y, l, g) => hoja(x, y, l, g, '#77702a');
+    s = `<g transform="translate(-39.9 -38.2) scale(.687)">${m.aro ? ARO.map((n) => ramita(n, flores)).join('') : ''}<g transform="translate(154 190) scale(.963)">${corona.map(([x, y]) => nudoFrances(x, y, 6.6, '#b98322')).join('')}
+      ${cordonDe('M382 246C392 184 340 137 282 138C214 139 166 184 168 246C168 280 172 304 177 326M382 246C312 232 262 272 233 330C208 382 186 440 184 540C206 586 236 610 273 610C322 609 354 580 352 536C351 512 345 492 337 474L298 471C272 446 248 402 236 350', manto, 8)}
+      ${cordonDe('M382 246C378 284 350 314 314 325L306 333L309 342L301 351C280 368 246 360 233 345M205 398Q223 418 243 399M337 474C336 440 331 408 317 391C308 388 306 402 306 420C305 432 306 444 310 456C304 448 300 441 295 440C292 452 301 462 304 472', piel, 7)}${cordonDe('M298 309Q302 320 313 316', '#3b3b40', 4)}</g>
+      ${m.manto ? `${hojaManto(379, 709, 31, -117)}${hojaManto(397, 740, 32, 33)}${florPetalos(403, 714, 19, flores, 10)}${florPetalos(363, 720, 13.5, flores)}${florPetalos(383, 742, 12.5, flores)}${hojaManto(495, 392, 22, -72)}${hojaManto(469, 416, 22, -32)}${florPetalos(479, 388, 14, flores)}${florPetalos(501, 407, 11, flores, 8)}` : ''}</g>`;
   } else if (m.virgen === 'esperanza') {
     const c = Array.from({ length: 13 }, (_, i) => [90 + i * 6.4, 112 + Math.sin(i * 0.5) * 3 + (i % 2) * 7]);
     s = `<g transform="translate(85 66) scale(1.4)">${hilo('M100 106C104 92 122 84 138 88C150 91 157 97 160 106M96 124C82 160 68 236 50 310C80 312 104 324 126 340C104 300 90 268 93 226C96 186 102 158 114 134', manto, 3.6)}
@@ -236,8 +253,10 @@ function virgen(d) {
     s = `<g transform="${d.textos.nombre ? 'translate(106 155) scale(.235)' : 'translate(84 158) scale(.272)'}">${virgenConNino(manto, flores)}</g>`;
   }
   const nombre = d.modelo.campos.includes('nombre') ? d.textos.nombre : '';
-  if (nombre) s += texto(nombre, 250, 513, 46, d, 230);
-  const lazo = lazoEncaje(250, 84);
+  const nina = m.virgen === 'nina';
+  if (nombre) s += nina ? texto(nombre, 250, 537, 42, d, 190) : texto(nombre, 250, 513, 46, d, 230);
+  // Con el aro, las puntas del lazo son más cortas para no tapar las ramitas de arriba.
+  const lazo = m.aro ? `<g transform="translate(250 84) scale(.56)">${lazoEncaje(0, 0)}</g>` : lazoEncaje(250, 84);
   return bastidor(false, s, lazo);
 }
 
@@ -349,8 +368,9 @@ function encajar(raiz) {
 const f = $('opciones');
 let datos;
 let pieza;
-let motivoElegido = false; // la clienta ya ha escogido color de motivos
-let mantoElegido = false;
+const elegidos = new Set(); // colores que la clienta ya ha escogido
+/** Color de partida de cada modelo: su posición en la paleta. */
+const deSerie = (k, m) => (k === 'motivo' && m.patron === 'flores') || (k === 'flores' && m.virgen === 'nina') ? 5 : k === 'manto' && m.virgen === 'nino' ? HILOS.length : PALETAS[k].inicial;
 
 const modeloDe = (p) => p.modelos.find((m) => m.id === f.elements.modelo?.value) ?? p.modelos[0];
 const enFecha = (v) => v.split('-').reverse().join('.');
@@ -381,7 +401,7 @@ function paleta(clave) {
     const s = crear('input', { type: 'color', value: '#8a9a5b' });
     s.setAttribute('aria-label', `${p.titulo}: elegir otro`);
     const l = radio(`color-${clave}`, 'otro', [s, 'Otro color'], false, 'otro');
-    s.addEventListener('input', () => { l.firstChild.checked = true; pintar(); });
+    s.addEventListener('input', () => { l.firstChild.checked = true; elegidos.add(clave); pintar(); });
     hijos.push(l);
   }
   hijos.push(crear('p', { className: 'nombre', id: `nombre-${clave}` }));
@@ -434,7 +454,7 @@ function leer(p, conFormulario = true) {
   }
   const c = {};
   const nombres = {};
-  for (const k of p.colores) [c[k], nombres[k]] = conFormulario ? color(k) : PALETAS[k].valores[PALETAS[k].inicial];
+  for (const k of p.colores) [c[k], nombres[k]] = conFormulario ? color(k) : PALETAS[k].valores[deSerie(k, m)];
   const op = Object.fromEntries((p.opciones ?? []).map((o) => [o.id, conFormulario ? f.elements[`op-${o.id}`].value : o.valores[0].nombre]));
   const lineas = ['frase', 'nombre', 'iniciales', 'fecha'].filter((k) => textos[k]).map((k) => textos[k].replace(/\s+/g, ' '));
   return { pieza: p, modelo: m, letra: conFormulario ? f.elements.letra.value : p.letras[0], escrito, textos, lineas, c, nombres, op };
@@ -442,10 +462,8 @@ function leer(p, conFormulario = true) {
 
 function pintar() {
   const m = modeloDe(pieza);
-  // Cuentas verdes en el rosario, flores azules en la cinta floral, salvo que se elija otra cosa.
-  if (!motivoElegido && f.elements['color-motivo']) f.elements['color-motivo'][m.patron === 'flores' ? 5 : 6].checked = true;
-  // La Virgen con Niño se borda de serie con el manto verde salvia.
-  if (!mantoElegido && f.elements['color-manto']) f.elements['color-manto'][m.virgen === 'nino' ? HILOS.length : PALETAS.manto.inicial].checked = true;
+  // Cada modelo empieza con sus colores habituales, salvo los que ya se hayan elegido.
+  for (const k of pieza.colores) if (!elegidos.has(k)) f.elements[`color-${k}`][deSerie(k, m)].checked = true;
   for (const k of Object.keys(CAMPOS)) {
     const l = $(`campo-${k}`);
     if (!l) continue;
@@ -536,8 +554,7 @@ function abrir() {
   document.title = pieza.boton;
   $('titulo').textContent = pieza.boton;
   $('descripcion').textContent = pieza.descripcion;
-  motivoElegido = false;
-  mantoElegido = false;
+  elegidos.clear();
   montar();
   pintar();
   scrollTo(0, 0);
@@ -553,7 +570,7 @@ $('copiar').addEventListener('click', async () => {
     $('copiar').textContent = 'Selecciónalo abajo y cópialo';
   }
 });
-f.addEventListener('input', (e) => { if (e.target.closest('#g-motivo')) motivoElegido = true; if (e.target.closest('#g-manto')) mantoElegido = true; pintar(); });
+f.addEventListener('input', (e) => { const k = pieza.colores.find((x) => e.target.closest(`#g-${x}`)); if (k) elegidos.add(k); pintar(); });
 f.addEventListener('submit', (e) => e.preventDefault());
 $('otra').addEventListener('click', (e) => { e.preventDefault(); location.hash = ''; });
 addEventListener('hashchange', abrir);
