@@ -36,10 +36,6 @@
           "virgen con niño",
           "virgencita con niño",
           "con niño en brazos"
-        ],
-        "Niño Jesús": [
-          "bastidor con niño jesús",
-          "niño chiquito"
         ]
       }
     },
@@ -259,15 +255,24 @@
         "portaanillos",
         "porta alianzas",
         "logo bordado",
-        "casita bordada"
+        "casita bordada",
+        "bastidor con niño jesús",
+        "bastidor con el niño jesús",
+        "bastidor del niño jesús",
+        "niño jesús bordado"
       ],
       "vision": [
         "an embroidery hoop with an embroidered house",
         "embroidered shoes or cap",
         "an embroidery hoop with wedding rings",
-        "an embroidery hoop with a printed vintage illustration of a girl in a bonnet"
+        "an embroidery hoop with a printed vintage illustration of a girl in a bonnet",
+        "an embroidery hoop with an embroidered baby Jesus lying in a manger"
       ],
       "etiquetas": {
+        "Niño Jesús": [
+          "niño jesús",
+          "divino niño"
+        ],
         "Porta anillos": [
           "porta anillos",
           "portaanillos",
