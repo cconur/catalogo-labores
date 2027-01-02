@@ -62,23 +62,36 @@ function cinta(d) {
   const { tela, motivo } = d.c;
   const rosario = llevaRosario(d.pieza, d.modelo);
   const [A, B] = [186, 334];
+  // Largo de cinta: 90 cm con texto; sin él se corta tras la última margarita, con el margen habitual.
+  const corta = !d.lineas.length;
+  const TOTAL = corta ? 2365 : 2996;
+  const F = corta ? 1300 : 1606; // final de cada caída, con la cinta doblada por la mitad
   // Una sola cinta doblada: los hombros suben en diagonal hasta el pico y por dentro se ve el revés.
-  const izquierda = 'M128 1606V176Q129 166 137 157L248 24Q254 16 259 20Q262 26 259 40L244 150V1606Z';
-  const derecha = 'M392 1606V176Q391 166 383 157L274 22Q267 13 260 19Q257 26 261 40L276 150V1606Z';
+  const izquierda = `M128 ${F}V176Q129 166 137 157L248 24Q254 16 259 20Q262 26 259 40L244 150V${F}Z`;
+  const derecha = `M392 ${F}V176Q391 166 383 157L274 22Q267 13 260 19Q257 26 261 40L276 150V${F}Z`;
   const cara = (t) => `<path d="${t}" fill="${tela}"/><path d="${t}" fill="url(#trama)"/>`;
   let s = `<defs><linearGradient id="dobla-i" gradientUnits="userSpaceOnUse" x1="180" y1="82" x2="222" y2="118"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#3a3226" stop-opacity=".07"/><stop offset="1" stop-color="#3a3226" stop-opacity="0"/></linearGradient><linearGradient id="dobla-d" gradientUnits="userSpaceOnUse" x1="342" y1="82" x2="296" y2="122"><stop offset="0" stop-color="#3a3226" stop-opacity=".16"/><stop offset=".5" stop-color="#3a3226" stop-opacity=".07"/><stop offset="1" stop-color="#3a3226" stop-opacity="0"/></linearGradient><linearGradient id="reves" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3226" stop-opacity=".5"/><stop offset="1" stop-color="#3a3226" stop-opacity=".2"/></linearGradient></defs>
     <g filter="url(#sombra)"><path d="M259 22L238 168Q260 180 282 168L261 22Z" fill="${tela}"/><path d="M259 22L238 168Q260 180 282 168L261 22Z" fill="url(#reves)"/>
-    ${flecos(276, 1606, 276, 150, -1, tela)}${flecos(276, 150, 262, 48, -0.6, tela)}${flecos(392, 1606, 392, 178, 1, tela)}${cara(derecha)}<path d="M392 260V176Q391 166 383 157L274 22Q267 13 260 19L276 150V260Z" fill="url(#dobla-d)"/>
-    ${flecos(128, 1606, 128, 178, -1, tela)}${flecos(244, 1606, 244, 150, 1, tela)}${flecos(244, 150, 258, 48, 0.6, tela)}${cara(izquierda)}<path d="M128 260V176Q129 166 137 157L248 24Q254 16 259 20L244 150V260Z" fill="url(#dobla-i)"/></g>`;
+    ${flecos(276, F, 276, 150, -1, tela)}${flecos(276, 150, 262, 48, -0.6, tela)}${flecos(392, F, 392, 178, 1, tela)}${cara(derecha)}<path d="M392 260V176Q391 166 383 157L274 22Q267 13 260 19L276 150V260Z" fill="url(#dobla-d)"/>
+    ${flecos(128, F, 128, 178, -1, tela)}${flecos(244, F, 244, 150, 1, tela)}${flecos(244, 150, 258, 48, 0.6, tela)}${cara(izquierda)}<path d="M128 260V176Q129 166 137 157L248 24Q254 16 259 20L244 150V260Z" fill="url(#dobla-i)"/></g>`;
   const lineas = d.lineas;
   const inicio = d.modelo.flores ? 985 : rosario ? 905 : lineas.length > 2 ? 820 : 1000;
   if (rosario) {
     // Patrón completo de Labores de flores: 90 cm de cinta, cinco decenas, y el pliegue en la mitad.
-    const cuentas = (x, y, n = 10) => Array.from({ length: n }, (_, i) => nudo(x, y + i * 26.1, 5, motivo)).join('');
+    // Cada motivo se coloca por su distancia al extremo de la cruz y cae en el lado que le toca.
     const flores = d.c.padrenuestro;
-    s += margarita(A, 149) + pompon(A, 194, flores) + cuentas(A, 240) + margarita(A, 513) + pompon(A, 559, flores) + cuentas(A, 595) + margarita(A, 867);
-    s += cuentas(B, 106) + pompon(B, 388, flores) + margarita(B, 434) + cuentas(B, 470) + pompon(B, 742, flores) + margarita(B, 787) + cuentas(B, 827)
-      + corazon(B, 1148) + pompon(B, 1196, flores) + margarita(B, 1241) + cuentas(B, 1279, 3) + pompon(B, 1371, flores) + cruz(B, 1439);
+    const poner = (dist, motivoEn) => { const y = F - dist; s += y >= 104 ? motivoEn(B, y) : motivoEn(A, dist - (TOTAL - F)); };
+    const cuentas = (dist, n = 10) => { for (let i = 0; i < n; i++) poner(dist + i * 26.1, (x, y) => nudo(x, y, 5, motivo)); };
+    const blanca = (dist) => poner(dist, margarita);
+    const padrenuestro = (dist) => poner(dist, (x, y) => pompon(x, y, flores));
+    poner(167, cruz);
+    padrenuestro(235); cuentas(275, 3); blanca(365); padrenuestro(410);
+    poner(458, corazon);
+    cuentas(544); blanca(819); padrenuestro(864);
+    cuentas(903); blanca(1172); padrenuestro(1218);
+    cuentas(1264); blanca(1539); padrenuestro(1584);
+    cuentas(1630); blanca(1903); padrenuestro(1949);
+    cuentas(1985); blanca(2257);
     if (d.modelo.flores) s += ramillete(A, 945, 1.05, flores);
   } else {
     for (const [x, hasta, k] of [[A, inicio - 40, 0], [B, 1570, 1]]) {
@@ -91,7 +104,7 @@ function cinta(d) {
     }
   }
   if (lineas.length) s += `<g transform="translate(${A} ${(inicio + 1580) / 2}) rotate(90)" class="tira" data-largo="${1580 - inicio}">${lineas.map((l) => texto(l, 0, 3, 60, d, 9999)).join('')}</g>`;
-  return `<svg viewBox="96 0 328 1630" class="larga" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vista previa del diseño">${DEFS}${s}</svg>`;
+  return `<svg viewBox="96 0 328 ${F + 24}" class="larga" style="--largo:${(F + 24) / 1630}" data-final="${F}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vista previa del diseño">${DEFS}${s}</svg>`;
 }
 
 /** Reparte los textos de la cinta uno tras otro y los encoge si no caben. */
@@ -113,7 +126,7 @@ function ampliada(d) {
   if (d.pieza.dibujo !== 'cinta') return '';
   const h = d.lineas.length * 62 + 44;
   const textos = d.lineas.length ? `<svg viewBox="0 0 400 ${h}" role="img" aria-label="Texto ampliado"><rect width="400" height="${h}" fill="${d.c.tela}"/>${d.lineas.map((l, i) => texto(l, 200, 50 + i * 62, 46, d, 360)).join('')}</svg>` : '';
-  return `${textos}${cinta(d).replace('viewBox="96 0 328 1630" class="larga"', 'viewBox="262 1085 144 440" class="detalle"').replace(/<g transform="[^"]*" class="tira".*?<\/g>/s, '')}`;
+  return `${textos}${cinta(d).replace(/viewBox="[^"]*" class="larga" style="[^"]*" data-final="(\d+)"/, (_, f) => `viewBox="262 ${f - 521} 144 440" class="detalle"`).replace(/<g transform="[^"]*" class="tira".*?<\/g>/s, '')}`;
 }
 
 function bastidor(redondo, contenido, arriba = '') {
