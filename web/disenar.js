@@ -180,12 +180,21 @@ function alianzas(d) {
   return bastidor(redondo, s);
 }
 
+/** Parte la frase en líneas. `max` puede ser un largo o una lista de largos, línea a línea. */
 function partir(t, max) {
   const r = [];
+  const limite = () => (Array.isArray(max) ? max[Math.min(r.length, max.length - 1)] : max);
   for (const parrafo of t.split('\n')) {
-    let l = '';
-    for (const p of parrafo.split(/\s+/).filter(Boolean)) { if (l && (l + ' ' + p).length > max) { r.push(l); l = p; } else l = l ? `${l} ${p}` : p; }
-    if (l) r.push(l);
+    let l = [];
+    for (const p of parrafo.split(/\s+/).filter(Boolean)) {
+      if (l.length && [...l, p].join(' ').length > limite()) {
+        // Una «y» o una «a» sueltas quedan mejor al empezar la línea siguiente.
+        const suelta = l.length > 1 && /^[yaeo]$/i.test(l.at(-1)) ? [l.pop()] : [];
+        r.push(l.join(' '));
+        l = [...suelta, p];
+      } else l.push(p);
+    }
+    if (l.length) r.push(l.join(' '));
   }
   return r;
 }
@@ -200,19 +209,39 @@ function panuelo(d) {
   } else {
     s = `<g filter="url(#sombra)"><rect x="30" y="30" width="540" height="540" fill="#fdfdfc"/></g><rect x="30" y="30" width="540" height="540" fill="url(#trama)"/><g fill="none" stroke="#c9ccd4">${[64, 72, 80, 88].map((k) => `<rect x="${k}" y="${k}" width="${600 - 2 * k}" height="${600 - 2 * k}"/>`).join('')}</g>`;
   }
-  const ancho = encaje ? 292 : 400;
-  const bloques = [];
+  const oblicuo = d.op.posicion === 'En la esquina, en oblicuo';
   const frase = d.modelo.fija ?? d.textos.frase;
   const breve = frase.length < 14;
-  for (const l of partir(frase, encaje ? 22 : 26)) bloques.push({ t: l, a: breve ? 46 : 36, h: breve ? 62 : 46 });
-  if (d.modelo.flores) bloques.push({ flores: 1, h: 58 });
-  if (d.modelo.campos.includes('inicial')) bloques.push({ t: d.textos.inicial, a: 92, h: 104 });
-  if (d.modelo.campos.includes('nombre') && d.textos.nombre) bloques.push({ t: d.textos.nombre, a: 40, h: 56 });
-  if (d.modelo.campos.includes('fecha') && d.textos.fecha) bloques.push({ t: d.textos.fecha, a: 28, h: 40 });
-  const alto = bloques.reduce((a, b) => a + b.h, 0);
-  const e = Math.min(1, (encaje ? 300 : 410) / alto);
-  let y = 300 - (alto * e) / 2;
-  for (const b of bloques) { s += b.flores ? ramillete(300, y + (b.h * e) / 2, 1.15 * e, d.c.flores) : texto(b.t, 300, y + (b.h * e) / 2, b.a * e, d, ancho); y += b.h * e; }
+  const { campos } = d.modelo;
+  const [aFrase, hFrase] = oblicuo ? (breve ? [42, 50] : [32, 37]) : breve ? [46, 62] : [36, 46];
+  // Hacia la esquina hay menos tela: las líneas se van acortando.
+  const bloques = partir(frase, oblicuo ? [36, 21, 16, 14] : encaje ? 22 : 26).map((t) => ({ t, a: aFrase, h: hFrase }));
+  if (d.modelo.flores) bloques.push({ flores: 1, h: oblicuo ? 46 : 58 });
+  if (campos.includes('inicial')) bloques.push({ t: d.textos.inicial, a: oblicuo ? 70 : 92, h: oblicuo ? 76 : 104 });
+  if (campos.includes('nombre') && d.textos.nombre) bloques.push({ t: d.textos.nombre, a: oblicuo ? 36 : 40, h: oblicuo ? 42 : 56 });
+  if (campos.includes('fecha') && d.textos.fecha) bloques.push({ t: d.textos.fecha, a: oblicuo ? 25 : 28, h: oblicuo ? 34 : 40 });
+  if (d.modelo.cruz) bloques.push({ cruz: 1, h: oblicuo ? 62 : 76 });
+  const alto = bloques.reduce((t, b) => t + b.h, 0);
+  const pintarBloque = (b, x, y, e, ancho) => b.flores ? ramillete(x, y, 1.15 * e, d.c.flores)
+    : b.cruz ? `<g transform="translate(${x} ${y}) scale(${0.56 * e})">${cruz(0, -20)}</g>` : texto(b.t, x, y, b.a * e, d, ancho);
+
+  if (oblicuo) {
+    // Se borda girado 45°, centrado en la diagonal y tomando la esquina como referencia.
+    const [esquina, margen, fondo] = encaje ? [464, 48, 225] : [570, d.modelo.cruz ? 74 : 112, 345];
+    const e = Math.min(encaje ? 0.8 : 1, (fondo - margen) / alto);
+    const orden = [...bloques].reverse();
+    // Si una línea es larga para tan cerca de la esquina, todo el bordado sube hacia el centro.
+    let subir = 0;
+    orden.reduce((v, b) => { if (b.t) subir = Math.max(subir, (b.t.length * b.a * e * 0.5) / 1.62 - (v + (b.h * e) / 2)); return v + b.h * e; }, margen);
+    let v = margen + Math.max(0, Math.min(subir, fondo - margen - alto * e));
+    let g = '';
+    for (const b of orden) { const centro = v + (b.h * e) / 2; g += pintarBloque(b, 0, -centro, e, encaje ? centro * 1.62 : Math.min(centro * 1.62, 2 * centro - 108)); v += b.h * e; } // sin pisar el dobladillo
+    s += `<g transform="translate(${esquina} ${esquina}) rotate(-45)">${g}</g>`;
+  } else {
+    const e = Math.min(1, (encaje ? 300 : 410) / alto);
+    let y = 300 - (alto * e) / 2;
+    for (const b of bloques) { s += pintarBloque(b, 300, y + (b.h * e) / 2, e, encaje ? 292 : 400); y += b.h * e; }
+  }
   return svg(600, 600, s);
 }
 
