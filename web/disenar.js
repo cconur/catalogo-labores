@@ -63,8 +63,6 @@ function cinta(d) {
     <g filter="url(#sombra)"><path d="M259 22L238 168Q260 180 282 168L261 22Z" fill="${tela}"/><path d="M259 22L238 168Q260 180 282 168L261 22Z" fill="url(#reves)"/>
     ${flecos(276, 980, 276, 150, -1, tela)}${flecos(276, 150, 262, 48, -0.6, tela)}${flecos(392, 980, 392, 178, 1, tela)}${cara(derecha)}<path d="M392 260V176Q391 166 383 157L274 22Q267 13 260 19L276 150V260Z" fill="url(#dobla-d)"/>
     ${flecos(128, 980, 128, 178, -1, tela)}${flecos(244, 980, 244, 150, 1, tela)}${flecos(244, 150, 258, 48, 0.6, tela)}${cara(izquierda)}<path d="M128 260V176Q129 166 137 157L248 24Q254 16 259 20L244 150V260Z" fill="url(#dobla-i)"/></g>`;
-  // El bordado sigue el pliegue hasta el pico.
-  const pliegue = (x) => [[0, 182], [3, 165], [9, 148], [18, 132], [29, 117], [40, 102], [51, 87], [61, 72]].map(([k, y]) => [x + (x === A ? k : -k), y]);
   const lineas = d.lineas;
   const inicio = rosario ? (lineas.length > 1 ? 470 : 600) : lineas.length > 1 ? 440 : 560;
   if (rosario) {
@@ -73,15 +71,14 @@ function cinta(d) {
       for (; y < hasta; y += 17, n++) r += n % 13 === 11 ? flor(x, y, 6, '#c77f86') : n % 13 === 12 ? flor(x, y + 3, 5, '#efe3c4', '#c9962f') : nudo(x, y, 4.2, motivo);
       return r;
     };
-    s += [A, B].map((x) => pliegue(x).map(([a, b]) => nudo(a, b, 4.2, motivo)).join('')).join('');
+    // Cada hilera sube recta por el centro de su caída hasta el borde del pliegue.
+    s += [A, B].map((x) => [114, 131, 148, 165, 182].map((y) => nudo(x, y, 4.2, motivo)).join('')).join('');
     s += cuentas(A, 199, lineas.length ? inicio - 40 : 950) + cuentas(B, 199, 700) + corazon(B, 742) + flor(B, 784, 6, '#c77f86') + flor(B, 804, 5, '#efe3c4', '#c9962f') + [826, 842, 858].map((y) => nudo(B, y, 4.2, motivo)).join('') + flor(B, 878, 6, '#c77f86') + cruz(B, 925, 1);
     if (d.modelo.flores) s += ramillete(A, inicio - 16, 1.05, '#c77f86');
   } else {
     for (const [x, hasta, k] of [[A, inicio - 40, 0], [B, 950, 1]]) {
-      const l = x === A ? 1 : -1;
-      s += rama(x + 24 * l, 134, 38 * l) + nudo(x + 50 * l, 88, 3.6, '#c9962f') + nudo(x + 2 * l, 176, 3.6, '#c9962f');
       let i = k;
-      for (let y = 215; y < hasta; y += 74, i++) {
+      for (let y = 168; y < hasta; y += 74, i++) {
         const lado = i % 2 ? 14 : -14;
         s += i % 2 ? rama(x + lado, y, 22) : `<g>${hilo(`M${x + lado} ${y}q${-lado} 14 ${-lado * 1.4} 30`, '#74804a', 3)}${hoja(x + lado * 0.2, y + 18, 14, lado > 0 ? 20 : 160)}${flor(x + lado, y, 9, motivo)}</g>`;
         s += nudo(x - lado, y + 38, 3.6, '#c9962f');
