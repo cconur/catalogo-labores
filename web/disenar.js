@@ -32,8 +32,12 @@ const flor = (x, y, r, c, centro = '#e0b04c') => `${[0, 72, 144, 216, 288].map((
 const hoja = (x, y, l, g, c = '#74804a') => `<path transform="translate(${x} ${y}) rotate(${g})" d="M0 0Q${l * 0.5} ${-l * 0.36} ${l} 0Q${l * 0.5} ${l * 0.36} 0 0Z" fill="${c}"/><path transform="translate(${x} ${y}) rotate(${g})" d="M${l * 0.12} 0H${l * 0.85}" stroke="#fff" stroke-opacity=".35" stroke-width="1.4"/>`;
 const rama = (x, y, g, c = '#74804a') => `<g transform="translate(${x} ${y}) rotate(${g})">${hilo('M0 22Q3 0 0 -20', c, 3)}${[-16, -4, 8].map((k) => hoja(0, k, 17, -38, c) + hoja(0, k, 17, 218, c)).join('')}${hoja(0, -18, 15, -90, c)}</g>`;
 const ramillete = (x, y, e, c) => `<g transform="translate(${x} ${y}) scale(${e})">${hoja(-10, 4, 34, 168)}${hoja(10, 4, 34, 12)}${hoja(-8, 9, 24, 140)}${hoja(8, 9, 24, 40)}${flor(0, 0, 10, c)}${flor(-23, -7, 6.5, c)}${flor(23, -7, 6.5, c)}</g>`;
-const cruz = (x, y, e = 1) => `<g transform="translate(${x} ${y}) scale(${e})">${[-4, 0, 4].map((k) => hilo(`M${k} -30V34`, '#7a5039', 5)).join('')}${[-4, 0, 4].map((k) => hilo(`M-23 ${-9 + k}H23`, '#7a5039', 5)).join('')}</g>`;
-const corazon = (x, y) => `<path transform="translate(${x} ${y})" d="M0 19C-16 7-20-1-17-9-13-18-3-16 0-8 3-16 13-18 17-9 20-1 16 7 0 19Z" fill="#8d1b34"/><path transform="translate(${x} ${y})" d="M-9-7L-5 6M0-4V13M9-7L5 6" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>${hilo(`M${x} ${y - 18}V${y - 34}M${x - 7} ${y - 19}L${x - 13} ${y - 31}M${x + 7} ${y - 19}L${x + 13} ${y - 31}`, '#c9962f', 3)}`;
+const cruz = (x, y) => `<g transform="translate(${x} ${y})">${[-4.5, 0, 4.5].map((k) => hilo(`M${k} -29V69`, '#8a5c40', 5)).join('')}${[-4.5, 0, 4.5].map((k) => hilo(`M-29 ${k}H29`, '#8a5c40', 5)).join('')}</g>`;
+const corazon = (x, y) => `<path transform="translate(${x} ${y})" d="M0 19C-16 7-20-1-17-9-13-18-3-16 0-8 3-16 13-18 17-9 20-1 16 7 0 19Z" fill="#8d1b34"/><path transform="translate(${x} ${y})" d="M-9-7L-5 6M0-4V13M9-7L5 6" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>${hilo(`M${x} ${y - 24}V${y - 58}M${x - 7} ${y - 23}L${x - 20} ${y - 35}M${x + 7} ${y - 23}L${x + 20} ${y - 35}`, '#dba032', 3)}`;
+/** Flor del Padre Nuestro: un racimo de nudos. */
+const pompon = (x, y, c) => `<circle cx="${x}" cy="${y}" r="9.5" fill="${c}"/><circle cx="${x}" cy="${y}" r="9.5" fill="#1d1a33" opacity=".16"/>${Array.from({ length: 10 }, (_, i) => polar(x, y, 8, 8, i * 36)).concat(Array.from({ length: 5 }, (_, i) => polar(x, y, 3.8, 3.8, i * 72 + 18))).map(([a, b]) => nudo(a, b, 2.9, c)).join('')}`;
+/** Margarita blanca que acompaña al Padre Nuestro. */
+const margarita = (x, y) => `${Array.from({ length: 8 }, (_, i) => `<ellipse transform="translate(${x} ${y}) rotate(${i * 45})" cx="7" cy="0" rx="5" ry="3" fill="#fffdf6" stroke="#b9ad96" stroke-width=".9"/>`).join('')}${nudo(x, y, 3.4, '#c9962f')}`;
 const texto = (t, x, y, tam, d, max, extra = '') => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-family="L-${d.letra}" font-size="${tam * TAMANO[d.letra]}" fill="${d.c.texto}" data-max="${max}" ${extra}>${esc(t)}</text>`;
 const lazoTela = (x, y, e, c, brillo = '.16') => `<g transform="translate(${x} ${y}) scale(${e})"><path d="M-4 4C-24 40-40 70-52 104L-32 100-22 110C-12 74 0 40 6 8ZM4 4C24 40 40 70 52 104L32 100 22 110C12 74 0 40-6 8Z" fill="${c}"/><path d="M0 0C-26-32-72-36-84-22-92-4-84 20-70 24-44 28-16 14 0 4 16 14 44 28 70 24 84 20 92-4 84-22 72-36 26-32 0 0Z" fill="${c}"/><path d="M-14-6C-36-20-60-24-74-16M14-6C36-20 60-24 74-16M-14 6C-34 16-52 18-66 14M14 6C34 16 52 18 66 14" fill="none" stroke="#fff" stroke-opacity="${brillo}" stroke-width="6" stroke-linecap="round"/><rect x="-13" y="-12" width="26" height="27" rx="8" fill="${c}"/><rect x="-13" y="-12" width="26" height="27" rx="8" fill="#000" opacity=".14"/></g>`;
 
@@ -59,27 +63,28 @@ function cinta(d) {
   const rosario = llevaRosario(d.pieza, d.modelo);
   const [A, B] = [186, 334];
   // Una sola cinta doblada: los hombros suben en diagonal hasta el pico y por dentro se ve el revés.
-  const izquierda = 'M128 980V176Q129 166 137 157L248 24Q254 16 259 20Q262 26 259 40L244 150V980Z';
-  const derecha = 'M392 980V176Q391 166 383 157L274 22Q267 13 260 19Q257 26 261 40L276 150V980Z';
+  const izquierda = 'M128 1110V176Q129 166 137 157L248 24Q254 16 259 20Q262 26 259 40L244 150V1110Z';
+  const derecha = 'M392 1110V176Q391 166 383 157L274 22Q267 13 260 19Q257 26 261 40L276 150V1110Z';
   const cara = (t) => `<path d="${t}" fill="${tela}"/><path d="${t}" fill="url(#trama)"/>`;
   let s = `<defs><linearGradient id="dobla-i" gradientUnits="userSpaceOnUse" x1="180" y1="82" x2="222" y2="118"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#3a3226" stop-opacity=".07"/><stop offset="1" stop-color="#3a3226" stop-opacity="0"/></linearGradient><linearGradient id="dobla-d" gradientUnits="userSpaceOnUse" x1="342" y1="82" x2="296" y2="122"><stop offset="0" stop-color="#3a3226" stop-opacity=".16"/><stop offset=".5" stop-color="#3a3226" stop-opacity=".07"/><stop offset="1" stop-color="#3a3226" stop-opacity="0"/></linearGradient><linearGradient id="reves" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3226" stop-opacity=".5"/><stop offset="1" stop-color="#3a3226" stop-opacity=".2"/></linearGradient></defs>
     <g filter="url(#sombra)"><path d="M259 22L238 168Q260 180 282 168L261 22Z" fill="${tela}"/><path d="M259 22L238 168Q260 180 282 168L261 22Z" fill="url(#reves)"/>
-    ${flecos(276, 980, 276, 150, -1, tela)}${flecos(276, 150, 262, 48, -0.6, tela)}${flecos(392, 980, 392, 178, 1, tela)}${cara(derecha)}<path d="M392 260V176Q391 166 383 157L274 22Q267 13 260 19L276 150V260Z" fill="url(#dobla-d)"/>
-    ${flecos(128, 980, 128, 178, -1, tela)}${flecos(244, 980, 244, 150, 1, tela)}${flecos(244, 150, 258, 48, 0.6, tela)}${cara(izquierda)}<path d="M128 260V176Q129 166 137 157L248 24Q254 16 259 20L244 150V260Z" fill="url(#dobla-i)"/></g>`;
+    ${flecos(276, 1110, 276, 150, -1, tela)}${flecos(276, 150, 262, 48, -0.6, tela)}${flecos(392, 1110, 392, 178, 1, tela)}${cara(derecha)}<path d="M392 260V176Q391 166 383 157L274 22Q267 13 260 19L276 150V260Z" fill="url(#dobla-d)"/>
+    ${flecos(128, 1110, 128, 178, -1, tela)}${flecos(244, 1110, 244, 150, 1, tela)}${flecos(244, 150, 258, 48, 0.6, tela)}${cara(izquierda)}<path d="M128 260V176Q129 166 137 157L248 24Q254 16 259 20L244 150V260Z" fill="url(#dobla-i)"/></g>`;
   const lineas = d.lineas;
-  const inicio = rosario ? (lineas.length > 1 ? 470 : 600) : lineas.length > 1 ? 440 : 560;
+  // Con frase, iniciales y fecha el texto necesita más sitio y empieza antes.
+  const inicio = rosario ? (lineas.length > 2 ? 325 : d.modelo.flores ? 690 : 645) : lineas.length > 1 ? 470 : 600;
   if (rosario) {
-    const cuentas = (x, y, hasta) => {
-      let r = '', n = 0;
-      for (; y < hasta; y += 17, n++) r += n % 13 === 11 ? flor(x, y, 6, d.c.padrenuestro) : n % 13 === 12 ? flor(x, y + 3, 5, '#efe3c4', '#c9962f') : nudo(x, y, 4.2, motivo);
-      return r;
-    };
-    // Cada hilera sube recta por el centro de su caída hasta el borde del pliegue.
-    s += [A, B].map((x) => [114, 131, 148, 165, 182].map((y) => nudo(x, y, 4.2, motivo)).join('')).join('');
-    s += cuentas(A, 199, lineas.length ? inicio - 40 : 950) + cuentas(B, 199, 700) + corazon(B, 742) + flor(B, 784, 6, d.c.padrenuestro) + flor(B, 804, 5, '#efe3c4', '#c9962f') + [826, 842, 858].map((y) => nudo(B, y, 4.2, motivo)).join('') + flor(B, 878, 6, d.c.padrenuestro) + cruz(B, 925, 1);
-    if (d.modelo.flores) s += ramillete(A, inicio - 16, 1.05, d.c.padrenuestro);
+    // Medidas del esquema de Labores de flores: diez cuentas por decena, con aire entre ellas.
+    const PASO = 26;
+    const cuentas = (x, y, n) => Array.from({ length: n }, (_, i) => nudo(x, y + i * PASO, 5, motivo)).join('');
+    const flores = d.c.padrenuestro;
+    s += cuentas(A, 128, 4) + margarita(A, 246) + pompon(A, 290, flores);
+    if (!lineas.length || inicio > 600) s += cuentas(A, 330, 10) + margarita(A, 604);
+    if (!lineas.length) s += pompon(A, 648, flores) + cuentas(A, 688, 10) + margarita(A, 962) + pompon(A, 1006, flores);
+    s += cuentas(B, 128, 4) + pompon(B, 246, flores) + margarita(B, 291) + cuentas(B, 331, 10) + corazon(B, 651) + pompon(B, 700, flores) + margarita(B, 744) + cuentas(B, 783, 3) + pompon(B, 876, flores) + cruz(B, 943);
+    if (d.modelo.flores) s += ramillete(A, 660, 1.05, flores);
   } else {
-    for (const [x, hasta, k] of [[A, inicio - 40, 0], [B, 950, 1]]) {
+    for (const [x, hasta, k] of [[A, inicio - 40, 0], [B, 1080, 1]]) {
       let i = k;
       for (let y = 168; y < hasta; y += 74, i++) {
         const lado = i % 2 ? 14 : -14;
@@ -88,8 +93,8 @@ function cinta(d) {
       }
     }
   }
-  if (lineas.length) s += `<g transform="translate(${A} ${(inicio + 960) / 2}) rotate(90)" class="tira" data-largo="${960 - inicio - 20}">${lineas.map((l) => texto(l, 0, 3, 50, d, 9999)).join('')}</g>`;
-  return svg(520, 1000, s);
+  if (lineas.length) s += `<g transform="translate(${A} ${(inicio + 1090) / 2}) rotate(90)" class="tira" data-largo="${1090 - inicio - 20}">${lineas.map((l) => texto(l, 0, 3, 50, d, 9999)).join('')}</g>`;
+  return svg(520, 1130, s);
 }
 
 /** Reparte los textos de la cinta uno tras otro y los encoge si no caben. */
