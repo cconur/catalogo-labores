@@ -30,7 +30,7 @@
 
 /* Cinta entera a la izquierda; textos y remate de cerca a la derecha */
 .muestra.con-detalle { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 1.4rem; align-items: center; justify-content: center; }
-.con-detalle #lienzo svg.larga { width: auto; height: calc(100dvh - 7rem); min-height: 34rem; max-height: 60rem; }
+.con-detalle #lienzo svg.larga { width: auto; max-height: none; height: calc(clamp(34rem, 100dvh - 7rem, 60rem) * var(--largo, 1)); }
 .con-detalle #ampliacion { display: grid; gap: 1.2rem; justify-items: center; }
 .con-detalle #ampliacion svg { margin: 0; }
 .con-detalle #ampliacion svg.detalle { width: auto; height: min(24rem, 46dvh); background: #c3cede; }
@@ -39,7 +39,7 @@
 
 @media (max-width: 52rem) {
   #lienzo svg { max-height: 62dvh; }
-  .con-detalle #lienzo svg.larga { height: 46rem; max-height: none; min-height: 0; }
+  .con-detalle #lienzo svg.larga { height: calc(46rem * var(--largo, 1)); max-height: none; }
   .con-detalle #ampliacion svg.detalle { height: 24rem; }
   .tarjetas.letras { grid-template-columns: 1fr 1fr; }
 }
