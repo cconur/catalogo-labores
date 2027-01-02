@@ -5,9 +5,10 @@ const euros = (n) => `${n.toLocaleString('es-ES', { minimumFractionDigits: Numbe
 
 const HILOS = [['#3b3b40', 'Gris oscuro'], ['#8c2438', 'Granate'], ['#c96f82', 'Rosa'], ['#b4694f', 'Teja'], ['#2f4a7c', 'Azul'], ['#7d9cc0', 'Azul claro'], ['#66713a', 'Verde'], ['#7b5a93', 'Malva'], ['#b98322', 'Ocre']];
 const PALETAS = {
-  tela: { titulo: 'Color de la cinta', inicial: 0, valores: [['#f6f5f3', 'Blanco'], ['#d3ccbb', 'Crudo'], ['#abc7dc', 'Azul'], ['#f2ccd2', 'Rosa'], ['#a6b3a4', 'Verde']] },
+  tela: { titulo: 'Color de la cinta', inicial: 0, valores: [['#f6f5f3', 'Blanco'], ['#dcc4a3', 'Crudo'], ['#abc7dc', 'Azul'], ['#f2ccd2', 'Rosa'], ['#a6b3a4', 'Verde']] },
   texto: { titulo: 'Color del texto', inicial: 1, valores: HILOS, libre: true },
   motivo: { titulo: 'Color de los motivos bordados', inicial: 6, valores: HILOS, libre: true },
+  padrenuestro: { titulo: 'Color de las flores del Padre Nuestro', inicial: 0, valores: [['#c77f86', 'Rosa'], ['#7f95cc', 'Azul']] },
   manto: { titulo: 'Color del manto', inicial: 5, valores: HILOS, libre: true },
   flores: { titulo: 'Color de las flores', inicial: 2, valores: HILOS, libre: true },
   terciopelo: { titulo: 'Color del terciopelo', inicial: 0, valores: [['#6a152b', 'Burdeos'], ['#0682a6', 'Turquesa'], ['#876640', 'Camel'], ['#6f5231', 'Marrón'], ['#074253', 'Petróleo'], ['#8e3e27', 'Teja'], ['#e2b5b9', 'Rosa'], ['#c19648', 'Mostaza'], ['#5a6836', 'Verde oliva']] },
@@ -50,10 +51,12 @@ function flecos(x1, y1, x2, y2, lado, c) {
   return `<path d="${t}" stroke="${c}" stroke-width="1.7" fill="none"/>`;
 }
 
+const llevaRosario = (p, m) => p.id === 'rosario' || m.patron === 'rosario';
+
 function cinta(d) {
   semilla = 7;
   const { tela, motivo } = d.c;
-  const rosario = d.pieza.id === 'rosario' || d.modelo.patron === 'rosario';
+  const rosario = llevaRosario(d.pieza, d.modelo);
   const [A, B] = [186, 334];
   // Una sola cinta doblada: los hombros suben en diagonal hasta el pico y por dentro se ve el revés.
   const izquierda = 'M128 980V176Q129 166 137 157L248 24Q254 16 259 20Q262 26 259 40L244 150V980Z';
@@ -68,13 +71,13 @@ function cinta(d) {
   if (rosario) {
     const cuentas = (x, y, hasta) => {
       let r = '', n = 0;
-      for (; y < hasta; y += 17, n++) r += n % 13 === 11 ? flor(x, y, 6, '#c77f86') : n % 13 === 12 ? flor(x, y + 3, 5, '#efe3c4', '#c9962f') : nudo(x, y, 4.2, motivo);
+      for (; y < hasta; y += 17, n++) r += n % 13 === 11 ? flor(x, y, 6, d.c.padrenuestro) : n % 13 === 12 ? flor(x, y + 3, 5, '#efe3c4', '#c9962f') : nudo(x, y, 4.2, motivo);
       return r;
     };
     // Cada hilera sube recta por el centro de su caída hasta el borde del pliegue.
     s += [A, B].map((x) => [114, 131, 148, 165, 182].map((y) => nudo(x, y, 4.2, motivo)).join('')).join('');
-    s += cuentas(A, 199, lineas.length ? inicio - 40 : 950) + cuentas(B, 199, 700) + corazon(B, 742) + flor(B, 784, 6, '#c77f86') + flor(B, 804, 5, '#efe3c4', '#c9962f') + [826, 842, 858].map((y) => nudo(B, y, 4.2, motivo)).join('') + flor(B, 878, 6, '#c77f86') + cruz(B, 925, 1);
-    if (d.modelo.flores) s += ramillete(A, inicio - 16, 1.05, '#c77f86');
+    s += cuentas(A, 199, lineas.length ? inicio - 40 : 950) + cuentas(B, 199, 700) + corazon(B, 742) + flor(B, 784, 6, d.c.padrenuestro) + flor(B, 804, 5, '#efe3c4', '#c9962f') + [826, 842, 858].map((y) => nudo(B, y, 4.2, motivo)).join('') + flor(B, 878, 6, d.c.padrenuestro) + cruz(B, 925, 1);
+    if (d.modelo.flores) s += ramillete(A, inicio - 16, 1.05, d.c.padrenuestro);
   } else {
     for (const [x, hasta, k] of [[A, inicio - 40, 0], [B, 950, 1]]) {
       let i = k;
@@ -313,6 +316,8 @@ function pintar() {
   $('g-letra').hidden = !conTexto;
   if ($('g-texto')) $('g-texto').hidden = !conTexto;
   if (pieza.dibujo === 'panuelo' && $('g-flores')) $('g-flores').hidden = !m.flores;
+
+  if ($('g-padrenuestro')) $('g-padrenuestro').hidden = !llevaRosario(pieza, m);
 
   const d = leer(pieza);
   for (const k of pieza.colores) $(`nombre-${k}`).textContent = d.nombres[k];
