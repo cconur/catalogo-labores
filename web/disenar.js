@@ -63,28 +63,25 @@ function cinta(d) {
   const rosario = llevaRosario(d.pieza, d.modelo);
   const [A, B] = [186, 334];
   // Una sola cinta doblada: los hombros suben en diagonal hasta el pico y por dentro se ve el revés.
-  const izquierda = 'M128 1110V176Q129 166 137 157L248 24Q254 16 259 20Q262 26 259 40L244 150V1110Z';
-  const derecha = 'M392 1110V176Q391 166 383 157L274 22Q267 13 260 19Q257 26 261 40L276 150V1110Z';
+  const izquierda = 'M128 1606V176Q129 166 137 157L248 24Q254 16 259 20Q262 26 259 40L244 150V1606Z';
+  const derecha = 'M392 1606V176Q391 166 383 157L274 22Q267 13 260 19Q257 26 261 40L276 150V1606Z';
   const cara = (t) => `<path d="${t}" fill="${tela}"/><path d="${t}" fill="url(#trama)"/>`;
   let s = `<defs><linearGradient id="dobla-i" gradientUnits="userSpaceOnUse" x1="180" y1="82" x2="222" y2="118"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#3a3226" stop-opacity=".07"/><stop offset="1" stop-color="#3a3226" stop-opacity="0"/></linearGradient><linearGradient id="dobla-d" gradientUnits="userSpaceOnUse" x1="342" y1="82" x2="296" y2="122"><stop offset="0" stop-color="#3a3226" stop-opacity=".16"/><stop offset=".5" stop-color="#3a3226" stop-opacity=".07"/><stop offset="1" stop-color="#3a3226" stop-opacity="0"/></linearGradient><linearGradient id="reves" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3226" stop-opacity=".5"/><stop offset="1" stop-color="#3a3226" stop-opacity=".2"/></linearGradient></defs>
     <g filter="url(#sombra)"><path d="M259 22L238 168Q260 180 282 168L261 22Z" fill="${tela}"/><path d="M259 22L238 168Q260 180 282 168L261 22Z" fill="url(#reves)"/>
-    ${flecos(276, 1110, 276, 150, -1, tela)}${flecos(276, 150, 262, 48, -0.6, tela)}${flecos(392, 1110, 392, 178, 1, tela)}${cara(derecha)}<path d="M392 260V176Q391 166 383 157L274 22Q267 13 260 19L276 150V260Z" fill="url(#dobla-d)"/>
-    ${flecos(128, 1110, 128, 178, -1, tela)}${flecos(244, 1110, 244, 150, 1, tela)}${flecos(244, 150, 258, 48, 0.6, tela)}${cara(izquierda)}<path d="M128 260V176Q129 166 137 157L248 24Q254 16 259 20L244 150V260Z" fill="url(#dobla-i)"/></g>`;
+    ${flecos(276, 1606, 276, 150, -1, tela)}${flecos(276, 150, 262, 48, -0.6, tela)}${flecos(392, 1606, 392, 178, 1, tela)}${cara(derecha)}<path d="M392 260V176Q391 166 383 157L274 22Q267 13 260 19L276 150V260Z" fill="url(#dobla-d)"/>
+    ${flecos(128, 1606, 128, 178, -1, tela)}${flecos(244, 1606, 244, 150, 1, tela)}${flecos(244, 150, 258, 48, 0.6, tela)}${cara(izquierda)}<path d="M128 260V176Q129 166 137 157L248 24Q254 16 259 20L244 150V260Z" fill="url(#dobla-i)"/></g>`;
   const lineas = d.lineas;
-  // Con frase, iniciales y fecha el texto necesita más sitio y empieza antes.
-  const inicio = rosario ? (lineas.length > 2 ? 325 : d.modelo.flores ? 690 : 645) : lineas.length > 1 ? 470 : 600;
+  const inicio = d.modelo.flores ? 985 : rosario ? 905 : lineas.length > 2 ? 820 : 1000;
   if (rosario) {
-    // Medidas del esquema de Labores de flores: diez cuentas por decena, con aire entre ellas.
-    const PASO = 26;
-    const cuentas = (x, y, n) => Array.from({ length: n }, (_, i) => nudo(x, y + i * PASO, 5, motivo)).join('');
+    // Patrón completo de Labores de flores: 90 cm de cinta, cinco decenas, y el pliegue en la mitad.
+    const cuentas = (x, y, n = 10) => Array.from({ length: n }, (_, i) => nudo(x, y + i * 26.1, 5, motivo)).join('');
     const flores = d.c.padrenuestro;
-    s += cuentas(A, 128, 4) + margarita(A, 246) + pompon(A, 290, flores);
-    if (!lineas.length || inicio > 600) s += cuentas(A, 330, 10) + margarita(A, 604);
-    if (!lineas.length) s += pompon(A, 648, flores) + cuentas(A, 688, 10) + margarita(A, 962) + pompon(A, 1006, flores);
-    s += cuentas(B, 128, 4) + pompon(B, 246, flores) + margarita(B, 291) + cuentas(B, 331, 10) + corazon(B, 651) + pompon(B, 700, flores) + margarita(B, 744) + cuentas(B, 783, 3) + pompon(B, 876, flores) + cruz(B, 943);
-    if (d.modelo.flores) s += ramillete(A, 660, 1.05, flores);
+    s += margarita(A, 149) + pompon(A, 194, flores) + cuentas(A, 240) + margarita(A, 513) + pompon(A, 559, flores) + cuentas(A, 595) + margarita(A, 867);
+    s += cuentas(B, 106) + pompon(B, 388, flores) + margarita(B, 434) + cuentas(B, 470) + pompon(B, 742, flores) + margarita(B, 787) + cuentas(B, 827)
+      + corazon(B, 1148) + pompon(B, 1196, flores) + margarita(B, 1241) + cuentas(B, 1279, 3) + pompon(B, 1371, flores) + cruz(B, 1439);
+    if (d.modelo.flores) s += ramillete(A, 945, 1.05, flores);
   } else {
-    for (const [x, hasta, k] of [[A, inicio - 40, 0], [B, 1080, 1]]) {
+    for (const [x, hasta, k] of [[A, inicio - 40, 0], [B, 1570, 1]]) {
       let i = k;
       for (let y = 168; y < hasta; y += 74, i++) {
         const lado = i % 2 ? 14 : -14;
@@ -93,8 +90,8 @@ function cinta(d) {
       }
     }
   }
-  if (lineas.length) s += `<g transform="translate(${A} ${(inicio + 1090) / 2}) rotate(90)" class="tira" data-largo="${1090 - inicio - 20}">${lineas.map((l) => texto(l, 0, 3, 50, d, 9999)).join('')}</g>`;
-  return svg(520, 1130, s);
+  if (lineas.length) s += `<g transform="translate(${A} ${(inicio + 1580) / 2}) rotate(90)" class="tira" data-largo="${1580 - inicio}">${lineas.map((l) => texto(l, 0, 3, 60, d, 9999)).join('')}</g>`;
+  return `<svg viewBox="96 0 328 1630" class="larga" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vista previa del diseño">${DEFS}${s}</svg>`;
 }
 
 /** Reparte los textos de la cinta uno tras otro y los encoge si no caben. */
@@ -102,18 +99,21 @@ function repartir(raiz) {
   const g = raiz.querySelector('.tira');
   if (!g) return;
   const t = [...g.querySelectorAll('text')];
-  const hueco = 46;
   const anchos = t.map((x) => x.getComputedTextLength());
+  const libre = Number(g.dataset.largo) - anchos.reduce((a, b) => a + b, 0);
+  const hueco = Math.max(46, Math.min(130, libre / t.length));
   const total = anchos.reduce((a, b) => a + b, 0) + hueco * (t.length - 1);
   const e = Math.min(1, Number(g.dataset.largo) / total);
   let x = (-total * e) / 2;
   t.forEach((n, i) => { n.setAttribute('font-size', Number(n.getAttribute('font-size')) * e); n.setAttribute('x', x + (anchos[i] * e) / 2); x += (anchos[i] + hueco) * e; });
 }
 
+/** La cinta es muy larga: al lado se ven de cerca los textos y el remate. */
 function ampliada(d) {
-  if (d.pieza.dibujo !== 'cinta' || !d.lineas.length) return '';
+  if (d.pieza.dibujo !== 'cinta') return '';
   const h = d.lineas.length * 62 + 44;
-  return `<svg viewBox="0 0 600 ${h}" role="img" aria-label="Texto ampliado"><rect width="600" height="${h}" fill="${d.c.tela}"/>${d.lineas.map((l, i) => texto(l, 300, 50 + i * 62, 44, d, 540)).join('')}</svg>`;
+  const textos = d.lineas.length ? `<svg viewBox="0 0 400 ${h}" role="img" aria-label="Texto ampliado"><rect width="400" height="${h}" fill="${d.c.tela}"/>${d.lineas.map((l, i) => texto(l, 200, 50 + i * 62, 46, d, 360)).join('')}</svg>` : '';
+  return `${textos}${cinta(d).replace('viewBox="96 0 328 1630" class="larga"', 'viewBox="262 1085 144 440" class="detalle"').replace(/<g transform="[^"]*" class="tira".*?<\/g>/s, '')}`;
 }
 
 function bastidor(redondo, contenido, arriba = '') {
@@ -326,6 +326,7 @@ function pintar() {
 
   const d = leer(pieza);
   for (const k of pieza.colores) $(`nombre-${k}`).textContent = d.nombres[k];
+  document.querySelector('.muestra').classList.toggle('con-detalle', pieza.dibujo === 'cinta');
   $('lienzo').innerHTML = DIBUJOS[pieza.dibujo](d);
   $('ampliacion').innerHTML = ampliada(d);
   encajar($('lienzo'));
