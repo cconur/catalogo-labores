@@ -9,7 +9,7 @@ const PALETAS = {
   texto: { titulo: 'Color del texto', inicial: 1, valores: HILOS, libre: true },
   motivo: { titulo: 'Color de los motivos bordados', inicial: 6, valores: HILOS, libre: true },
   padrenuestro: { titulo: 'Color de las flores del Padre Nuestro', inicial: 0, valores: [['#c77f86', 'Rosa'], ['#7f95cc', 'Azul']] },
-  manto: { titulo: 'Color del manto', inicial: 5, valores: HILOS, libre: true },
+  manto: { titulo: 'Color del manto', inicial: 5, valores: [...HILOS, ['#93a686', 'Verde salvia']], libre: true },
   flores: { titulo: 'Color de las flores', inicial: 2, valores: HILOS, libre: true },
   terciopelo: { titulo: 'Color del terciopelo', inicial: 0, valores: [['#6a152b', 'Burdeos'], ['#0682a6', 'Turquesa'], ['#876640', 'Camel'], ['#6f5231', 'Marrón'], ['#074253', 'Petróleo'], ['#8e3e27', 'Teja'], ['#e2b5b9', 'Rosa'], ['#c19648', 'Mostaza'], ['#5a6836', 'Verde oliva']] },
 };
@@ -134,8 +134,85 @@ function bastidor(redondo, contenido, arriba = '') {
   return svg(500, 640, `<g filter="url(#sombra)"><rect x="236" y="${350 - ry - 34}" width="28" height="26" rx="6" fill="none" stroke="#5e5138" stroke-width="7"/><ellipse cx="250" cy="350" rx="${rx + 12}" ry="${ry + 12}" fill="url(#madera)"/><ellipse cx="250" cy="350" rx="${rx + 4}" ry="${ry + 4}" fill="none" stroke="#d9a06c" stroke-opacity=".35" stroke-width="2"/></g><ellipse cx="250" cy="350" rx="${rx - 6}" ry="${ry - 6}" fill="#f7f5f1"/><ellipse cx="250" cy="350" rx="${rx - 6}" ry="${ry - 6}" fill="url(#trama)"/>${contenido}${arriba}`);
 }
 
-function corona(puntos, c) {
-  return puntos.map(([x, y], i) => flor(x, y, i % 3 ? 7.5 : 9.5, c, i % 2 ? '#f0d9a8' : '#e0b04c')).join('') + puntos.filter((_, i) => i % 3 === 1).map(([x, y]) => hoja(x, y - 10, 15, -70)).join('');
+/** Mezcla un color con otro; `k` es la parte del segundo. */
+const mezclar = (a, b, k) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('')}`;
+/** Cambia el tono y la luz de un color, para dar variedad a las flores sin salir de su gama. */
+function variar(c, tono, luz, viveza = 1) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
+  const [M, m] = [Math.max(r, g, b), Math.min(r, g, b)];
+  const l = (M + m) / 2;
+  const sat = M === m ? 0 : Math.min(0.9, (viveza * (M - m)) / (1 - Math.abs(2 * l - 1)));
+  const h = M === m ? 0 : 60 * (M === r ? ((g - b) / (M - m) + 6) % 6 : M === g ? (b - r) / (M - m) + 2 : (r - g) / (M - m) + 4);
+  const L = Math.min(0.82, Math.max(0.16, l + luz));
+  const k = sat * Math.min(L, 1 - L);
+  return `#${[0, 8, 4].map((n) => { const q = (n + (h + tono + 360) / 30) % 12; return Math.round(255 * (L - k * Math.max(-1, Math.min(q - 3, 9 - q, 1)))).toString(16).padStart(2, '0'); }).join('')}`;
+}
+/** Punto de tallo: cordón retorcido que pasa por los puntos [x, y, x, y, …]. */
+function cordon(n, c, w = 15) {
+  const P = Array.from({ length: n.length / 2 }, (_, i) => [n[i * 2], n[i * 2 + 1]]);
+  const q = [];
+  for (let i = 0; i < P.length - 1; i++) {
+    const [a, b, e, g] = [P[i - 1] ?? P[i], P[i], P[i + 1], P[i + 2] ?? P[i + 1]];
+    const pasos = Math.max(2, Math.round(Math.hypot(e[0] - b[0], e[1] - b[1]) / 9));
+    for (let j = i ? 1 : 0; j <= pasos; j++) {
+      const t = j / pasos;
+      q.push([0, 1].map((k) => 0.5 * (2 * b[k] + (e[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * e[k] - g[k]) * t * t + (3 * b[k] - a[k] - 3 * e[k] + g[k]) * t ** 3)));
+    }
+  }
+  const linea = `M${q.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`;
+  let vuelta = '';
+  for (let i = 1; i < q.length - 1; i++) {
+    const g = Math.atan2(q[i + 1][1] - q[i - 1][1], q[i + 1][0] - q[i - 1][0]) - 0.5;
+    const [u, v] = [Math.cos(g) * w * 0.62, Math.sin(g) * w * 0.62];
+    vuelta += `M${(q[i][0] - u).toFixed(1)} ${(q[i][1] - v).toFixed(1)}l${(2 * u).toFixed(1)} ${(2 * v).toFixed(1)}`;
+  }
+  const trazo = (t, color, ancho) => `<path d="${t}" fill="none" stroke="${color}" stroke-width="${ancho}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<g>${trazo(linea, mezclar(c, '#2b2118', 0.28), w)}${trazo(vuelta, c, w * 0.34)}${trazo(vuelta, mezclar(c, '#ffffff', 0.35), w * 0.1)}</g>`;
+}
+/** Nudo francés visto de cerca: el hilo enrollado sobre sí mismo. */
+function nudoFrances(x, y, r, c) {
+  const g = Math.round(azar() * 360);
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${g}) scale(${r})"><circle r="1" fill="${c}" stroke="${mezclar(c, '#1c0d10', 0.5)}" stroke-width=".13"/><path d="M-.62 .2A.64 .6 0 1 1 .3 .56" fill="none" stroke="${mezclar(c, '#ffffff', 0.34)}" stroke-width=".2" stroke-linecap="round"/><path d="M-.26 .12A.3 .28 0 1 1 .2 .24" fill="none" stroke="${mezclar(c, '#1c0d10', 0.45)}" stroke-width=".18" stroke-linecap="round"/></g>`;
+}
+/** Flor hecha de nudos apretados. */
+function racimo(x, y, R, c) {
+  const k = 13;
+  const fuera = R - k;
+  const aro = (n, radio, giro) => Array.from({ length: n }, (_, i) => polar(x, y, radio, radio, giro + (i * 360) / n));
+  const giro = azar() * 90;
+  const puntos = [...aro(Math.max(3, Math.round((fuera * 6.283) / 22)), fuera, giro), ...(fuera > 30 ? aro(4, 15, giro) : fuera > 16 ? [[x, y]] : [])];
+  return `<circle cx="${x}" cy="${y}" r="${fuera}" fill="${mezclar(c, '#1c0d10', 0.4)}"/>${puntos.map(([a, b]) => nudoFrances(a + azar() * 5 - 2.5, b + azar() * 5 - 2.5, k, c)).join('')}`;
+}
+
+/** Virgen con Niño, calcada de la pieza real (coordenadas de la foto, 1200 × 1500). */
+const VIRGEN_NINO = {
+  manto: [[520, 200, 560, 165, 610, 145, 660, 138, 715, 150, 770, 180, 815, 222, 845, 270, 868, 312], [584, 425, 592, 470, 598, 510, 594, 560, 585, 605, 570, 632, 573, 658], [908, 535, 905, 590, 915, 670, 925, 780, 935, 880, 945, 950, 960, 1040, 976, 1115],
+    [803, 938, 755, 943, 700, 962, 640, 1005, 570, 1055, 505, 1108], [447, 1075, 480, 1088, 503, 1108, 500, 1165], [300, 1182, 325, 1145, 350, 1105, 375, 1083], [902, 1098, 895, 1135, 860, 1195, 800, 1245, 730, 1285, 650, 1308, 552, 1305], [270, 1358, 268, 1390, 264, 1430]],
+  piel: [[415, 440, 425, 470, 445, 510, 468, 540, 473, 560, 470, 582, 500, 597, 530, 620, 562, 652], [585, 803, 576, 824, 560, 832], [560, 848, 556, 880, 545, 904, 515, 905, 490, 912, 478, 924, 470, 953, 440, 972, 420, 982, 396, 1015], [376, 870, 387, 890, 415, 912, 450, 923, 478, 923], [403, 902, 415, 935, 413, 962, 421, 980],
+    [545, 904, 545, 925, 520, 960, 490, 1000, 460, 1040, 430, 1070, 395, 1083, 365, 1065, 347, 1030, 337, 977], [300, 830, 304, 855, 300, 886, 325, 872, 348, 868], [350, 850, 352, 896, 390, 902], [352, 860, 374, 864, 380, 880], [392, 902, 345, 907, 310, 935, 293, 970, 295, 1010, 310, 1060, 338, 1105],
+    [298, 822, 260, 870, 228, 915, 210, 965, 220, 1010, 245, 1060, 265, 1115, 293, 1180], [285, 1190, 240, 1197, 205, 1215, 190, 1250, 192, 1300, 215, 1340, 245, 1357, 268, 1355], [285, 1190, 288, 1212, 260, 1228, 232, 1245], [284, 1218, 289, 1235, 265, 1254, 246, 1269], [268, 1258, 279, 1278, 262, 1292, 243, 1302, 265, 1311, 278, 1330, 269, 1354]],
+  manga: [[203, 982, 165, 1020, 150, 1080, 170, 1110, 190, 1130], [149, 1085, 138, 1110, 150, 1150, 195, 1205]],
+  ojos: [[472, 516, 495, 519, 517, 505], [450, 831, 468, 838, 493, 834], [520, 837, 538, 838, 556, 837]],
+  // Flores: posición, tamaño y tono dentro de la gama elegida.
+  flores: [[312, 172, 50, 2], [237, 212, 47, 1], [263, 297, 50, 0], [350, 250, 42, 1], [332, 328, 36, 3], [443, 200, 56, 0], [408, 345, 46, 2], [457, 278, 36, 4], [532, 262, 45, 1], [510, 337, 42, 3], [645, 260, 48, 2], [592, 240, 27, 4], [627, 325, 63, 0], [597, 392, 31, 4], [663, 440, 27, 2], [718, 387, 46, 1], [752, 335, 46, 3], [843, 357, 46, 2], [845, 465, 44, 1], [775, 447, 54, 0], [920, 393, 42, 1], [988, 372, 50, 0], [905, 492, 48, 2], [1050, 455, 48, 2], [987, 448, 25, 4], [1015, 537, 41, 0], [975, 500, 36, 3], [1070, 520, 33, 1]],
+  hojas: [205, 268, 212, 290, 290, 223, 298, 246, 364, 194, 382, 209, 516, 205, 405, 245, 384, 287, 410, 277, 566, 245, 566, 294, 551, 312, 452, 333, 470, 353, 476, 371, 697, 293, 688, 335, 548, 368, 554, 395, 655, 380, 648, 412, 672, 405, 705, 448, 780, 381, 808, 397, 896, 348, 880, 426, 952, 441, 1045, 392, 1068, 381, 960, 561, 1052, 571],
+  pelo: [305, 815, 308, 770, 320, 730, 345, 685, 380, 655, 415, 637, 465, 635, 520, 640, 565, 662, 595, 700, 602, 760, 590, 790, 578, 798, 562, 766, 540, 766, 512, 776, 480, 764, 450, 748, 418, 746, 416, 786, 402, 806, 410, 830, 375, 838, 352, 850, 320, 846],
+};
+function virgenConNino(manto, flores) {
+  semilla = 11;
+  const V = VIRGEN_NINO;
+  const trazos = (lista, c, w) => lista.map((n) => cordon(n, c, w)).join('');
+  const tonos = [[12, -0.2, 1.3], [-19, -0.06, 1.05], [-4, -0.14, 0.85], [20, 0.1, 1.4], [-24, 0.05, 0.95]].map((t) => variar(flores, ...t));
+  const P = Array.from({ length: V.pelo.length / 2 }, (_, i) => [V.pelo[i * 2], V.pelo[i * 2 + 1]]);
+  const dentro = (x, y) => P.reduce((si, [a, b], i) => { const [e, g] = P.at(i - 1); return (b > y) !== (g > y) && x < ((e - a) * (y - b)) / (g - b) + a ? !si : si; }, false);
+  let pelo = `<path d="M${P.map((v) => v.join(' ')).join('L')}Z" fill="#5f421a" stroke="#5f421a" stroke-width="6" stroke-linejoin="round"/>`;
+  for (let y = 640, k = 0; y < 850; y += 13.5, k++) for (let x = 300 + (k % 2) * 8; x < 605; x += 16) {
+    const [a, b] = [x + azar() * 6 - 3, y + azar() * 6 - 3];
+    if (dentro(a, b)) pelo += nudoFrances(a, b, 9.6, azar() < 0.5 ? '#96702f' : '#87622a');
+  }
+  let verde = '';
+  for (let i = 0; i < V.hojas.length; i += 2) verde += nudoFrances(V.hojas[i], V.hojas[i + 1], 15, '#6b7a2e');
+  return trazos(V.manto, manto, 19) + trazos(V.manga, '#d6d0bf', 13) + trazos(V.piel, '#cf8b74', 15.5) + cordon([404, 400, 425, 428, 470, 455, 520, 478, 578, 492], '#c98a1f', 18) + trazos(V.ojos, '#4a3c3d', 9) + pelo + V.flores.map(([x, y, R, t]) => racimo(x, y, R, tonos[t])).join('') + verde;
 }
 
 function virgen(d) {
@@ -155,12 +232,8 @@ function virgen(d) {
       ${hilo('M112 172C116 186 134 192 146 178M108 176C104 190 114 204 96 226H154M146 178C150 194 164 202 154 226C168 240 186 268 181 292C179 304 172 312 165 320', '#6f5a33', 3.4)}
       ${hilo('M158 124C159 138 160 146 154 152L156 157C150 168 138 170 122 156M136 168L139 184M102 230C106 252 114 262 118 282C130 298 144 308 158 316M126 236C124 256 136 268 140 284C152 296 160 298 172 296M158 300L176 298M158 306L178 304', piel, 3)}${hilo('M143 143Q147 149 152 146', '#3b3b40', 2)}<g transform="scale(1)">${c.map(([x, y], i) => flor(x, y, i % 3 ? 4 : 5, flores)).join('')}</g></g>`;
   } else {
-    const c = Array.from({ length: 11 }, (_, i) => [205 + i * 12.6, 228 + i * 3.6 + (i % 2) * 12]);
-    s = `${hilo('M238 206C258 176 306 172 324 210C338 238 340 268 342 330C343 356 340 372 336 390', manto, 5.5)}${hilo('M246 418C274 420 306 402 324 366M262 436C292 438 318 426 334 408', manto, 5.5)}
-      ${hilo('M232 250C230 268 222 278 226 288C230 294 240 292 244 300C248 316 262 322 276 314', piel, 4.6)}${hilo('M246 268Q252 276 260 272', '#3b3b40', 3.4)}
-      ${hilo('M206 330C196 344 202 362 216 368C232 374 246 364 248 350M206 366C186 380 180 404 184 432C180 446 184 454 194 456M248 356C262 366 268 384 256 404C246 420 228 434 206 446M212 398C224 408 238 404 246 394', piel, 4.6)}
-      <path d="M200 336C194 314 210 300 228 302C246 300 260 318 252 340C246 328 238 326 230 330C220 326 208 328 200 336Z" fill="#8a5432"/>${hilo('M206 322Q216 308 230 312M222 320Q236 312 246 324', '#a96f45', 3)}${corona(c, flores)}`;
-    if (d.textos.nombre) s = `<g transform="translate(14 -22) scale(.95)">${s}</g>`;
+    // Con nombre, la figura sube y se reduce para dejarle sitio debajo.
+    s = `<g transform="${d.textos.nombre ? 'translate(106 155) scale(.235)' : 'translate(84 158) scale(.272)'}">${virgenConNino(manto, flores)}</g>`;
   }
   const nombre = d.modelo.campos.includes('nombre') ? d.textos.nombre : '';
   if (nombre) s += texto(nombre, 250, 513, 46, d, 230);
@@ -277,6 +350,7 @@ const f = $('opciones');
 let datos;
 let pieza;
 let motivoElegido = false; // la clienta ya ha escogido color de motivos
+let mantoElegido = false;
 
 const modeloDe = (p) => p.modelos.find((m) => m.id === f.elements.modelo?.value) ?? p.modelos[0];
 const enFecha = (v) => v.split('-').reverse().join('.');
@@ -370,6 +444,8 @@ function pintar() {
   const m = modeloDe(pieza);
   // Cuentas verdes en el rosario, flores azules en la cinta floral, salvo que se elija otra cosa.
   if (!motivoElegido && f.elements['color-motivo']) f.elements['color-motivo'][m.patron === 'flores' ? 5 : 6].checked = true;
+  // La Virgen con Niño se borda de serie con el manto verde salvia.
+  if (!mantoElegido && f.elements['color-manto']) f.elements['color-manto'][m.virgen === 'nino' ? HILOS.length : PALETAS.manto.inicial].checked = true;
   for (const k of Object.keys(CAMPOS)) {
     const l = $(`campo-${k}`);
     if (!l) continue;
@@ -461,6 +537,7 @@ function abrir() {
   $('titulo').textContent = pieza.boton;
   $('descripcion').textContent = pieza.descripcion;
   motivoElegido = false;
+  mantoElegido = false;
   montar();
   pintar();
   scrollTo(0, 0);
@@ -476,7 +553,7 @@ $('copiar').addEventListener('click', async () => {
     $('copiar').textContent = 'Selecciónalo abajo y cópialo';
   }
 });
-f.addEventListener('input', (e) => { if (e.target.closest('#g-motivo')) motivoElegido = true; pintar(); });
+f.addEventListener('input', (e) => { if (e.target.closest('#g-motivo')) motivoElegido = true; if (e.target.closest('#g-manto')) mantoElegido = true; pintar(); });
 f.addEventListener('submit', (e) => e.preventDefault());
 $('otra').addEventListener('click', (e) => { e.preventDefault(); location.hash = ''; });
 addEventListener('hashchange', abrir);
