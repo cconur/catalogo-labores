@@ -180,6 +180,15 @@ function alianzas(d) {
   return bastidor(redondo, s);
 }
 
+const lapiz = document.createElement('canvas').getContext('2d');
+/** Ancho real de un texto y lo que baja desde su centro, con la letra elegida. */
+function medir(t, tam, letra) {
+  const px = tam * TAMANO[letra];
+  lapiz.font = `${px}px L-${letra}`;
+  const m = lapiz.measureText(t);
+  return { ancho: Math.max(m.width, m.actualBoundingBoxLeft + m.actualBoundingBoxRight), abajo: px * 0.28 + m.actualBoundingBoxDescent };
+}
+
 /** Parte la frase en líneas. `max` puede ser un largo o una lista de largos, línea a línea. */
 function partir(t, max) {
   const r = [];
@@ -226,17 +235,26 @@ function panuelo(d) {
     : b.cruz ? `<g transform="translate(${x} ${y}) scale(${0.56 * e})">${cruz(0, -20)}</g>` : texto(b.t, x, y, b.a * e, d, ancho);
 
   if (oblicuo) {
-    // Se borda girado 45°, centrado en la diagonal y tomando la esquina como referencia.
-    const [esquina, margen, fondo] = encaje ? [464, 48, 225] : [570, d.modelo.cruz ? 74 : 112, 345];
-    const e = Math.min(encaje ? 0.8 : 1, (fondo - margen) / alto);
+    // Se borda girado 45°, centrado en la diagonal, sin invadir nunca el marco interior.
+    const [esquina, fondo] = encaje ? [456, 222] : [504, 318];
     const orden = [...bloques].reverse();
-    // Si una línea es larga para tan cerca de la esquina, todo el bordado sube hacia el centro.
-    let subir = 0;
-    orden.reduce((v, b) => { if (b.t) subir = Math.max(subir, (b.t.length * b.a * e * 0.5) / 1.62 - (v + (b.h * e) / 2)); return v + b.h * e; }, margen);
-    let v = margen + Math.max(0, Math.min(subir, fondo - margen - alto * e));
-    let g = '';
-    for (const b of orden) { const centro = v + (b.h * e) / 2; g += pintarBloque(b, 0, -centro, e, encaje ? centro * 1.62 : Math.min(centro * 1.62, 2 * centro - 108)); v += b.h * e; } // sin pisar el dobladillo
-    s += `<g transform="translate(${esquina} ${esquina}) rotate(-45)">${g}</g>`;
+    /** Coloca las líneas desde la esquina del marco; cada una necesita tanta distancia como la mitad de su ancho. */
+    const colocar = (e) => {
+      let v = d.modelo.cruz ? 10 : 16;
+      let subir = 0;
+      const filas = orden.map((b) => {
+        const centro = v + (b.h * e) / 2;
+        const m = b.t ? medir(b.t, b.a * e, d.letra) : { ancho: (b.flores ? 104 : 36) * e, abajo: (b.h * e) / 2 };
+        subir = Math.max(subir, m.ancho / 2 - (centro - m.abajo) + 4);
+        v += b.h * e;
+        return { b, centro };
+      });
+      return { filas, subir, tope: v + subir };
+    };
+    let e = encaje ? 0.8 : 1;
+    let plan = colocar(e);
+    while (plan.tope > fondo && e > 0.25) { e -= 0.03; plan = colocar(e); }
+    s += `<g transform="translate(${esquina} ${esquina}) rotate(-45)">${plan.filas.map(({ b, centro }) => pintarBloque(b, 0, -(centro + plan.subir), e, 9999)).join('')}</g>`;
   } else {
     const e = Math.min(1, (encaje ? 300 : 410) / alto);
     let y = 300 - (alto * e) / 2;
