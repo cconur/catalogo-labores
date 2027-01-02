@@ -35,6 +35,19 @@ test('nombrar al niño Jesús no convierte la pieza en virgencita', () => {
   assert.equal(texto('Jesusito de mi vida, eres niño como yo 🤎 niño Jesús #navidad #niño #bautizo'), null);
   assert.deepEqual(texto('Rosario con el niño Jesús para su bautizo'), ['Rosarios']);
 });
+test('un Niño Jesús es un encargo especial, nunca una virgencita', () => {
+  const virgencitas = config.categorias.find((c) => c.nombre === 'Virgencitas');
+  assert.ok(Object.keys(virgencitas.etiquetas).every((e) => e.startsWith('Virgen')));
+  const f = { id: '1', categorias: '', texto: 'Bastidor con niño Jesús con oración #virgenbordada #niñojesus' };
+  assert.deepEqual(texto(f.texto), ['Encargos especiales']);
+  assert.deepEqual(etiquetar(f, ['Encargos especiales'], config), ['Niño Jesús']);
+  assert.deepEqual(texto('Virgen con niño Jesús en bastidor'), ['Virgencitas']);
+  const foto = { Virgencitas: 0.9, otros: 0.1 };
+  assert.deepEqual(clasificarVision(foto, 'Divino Niño, escucha nuestras plegarias', 0.6).categorias, [REVISAR]);
+  assert.deepEqual(clasificarVision(foto, 'Virgen María con el Niño Jesús', 0.6).categorias, ['Virgencitas']);
+  const [inicial, tipos] = ['clasificacion-inicial.json', 'etiquetas-iniciales.json'].map((a) => JSON.parse(readFileSync(a, 'utf8')));
+  for (const [id, e] of Object.entries(tipos)) if (e.includes('Niño Jesús')) assert.equal(inicial[id], 'Encargos especiales', id);
+});
 test('foto de conjunto y combinaciones reales', () => {
   assert.deepEqual(texto('Rosarios, cintas de ramo, pañuelos y virgencitas'), ['Virgencitas', 'Rosarios', 'Cintas de ramo', 'Pañuelos']);
   assert.deepEqual(texto('Conjunto de pañuelo y rosario de bautizo'), ['Rosarios', 'Pañuelos']);
